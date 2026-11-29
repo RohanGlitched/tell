@@ -1,18 +1,18 @@
 {
   "_readme": "Test counts from the last full run, the same numbers as the README's tests table. Pages read them from here (lib/content.ts tests), so one edit updates every page. ci: the last CI run on main.",
   "runAt": "2026-11-29",
-  "total": 407,
+  "total": 439,
   "workspaces": {
-    "engine": 257,
-    "zoo": 28,
+    "engine": 281,
+    "zoo": 35,
     "desk": 40,
-    "mcp": 40,
+    "mcp": 41,
     "vscode": 24,
     "radar": 18
   },
   "zoo": {
-    "attack": 22,
-    "autofix": 6
+    "attack": 26,
+    "autofix": 9
   },
   "ci": {
     "commit": "8173846",
