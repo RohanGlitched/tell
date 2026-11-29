@@ -253,7 +253,11 @@ export default function Scanner({ samples, sample }: { samples: Sample[]; sample
             <button disabled={busy || !source.trim()} className="btn btn-pri">
               {busy ? 'Compiling and tracing…' : 'Scan this contract'}
             </button>
-            <span className="text-[13.5px] text-[var(--graphite)]">Compiled by the real Compact compiler, matched to your pragma. Nothing is stored.</span>
+            <span className="text-[13.5px] text-[var(--graphite)]" data-testid="scan-mode-note">
+              {currentSample
+                ? 'Samples answer from a precomputed scan by the same engine and compilers. Edit the contract and it is compiled live, matched to your pragma. Nothing is stored.'
+                : 'Compiled by the real Compact compiler, matched to your pragma. Nothing is stored.'}
+            </span>
           </div>
         </form>
       ) : (

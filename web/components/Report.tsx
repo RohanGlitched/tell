@@ -203,8 +203,12 @@ function ContractReport({ c, ci, list, result, source, onFix }: { c: ContractRes
       <dl className="grid grid-cols-2 border-b border-[var(--rule)] sm:grid-cols-4">
         <Fact k="Compiler" v={`Compact ${c.compiler ?? '?'}`} first />
         <Fact k="Circuits" v={circuits.length <= 3 ? circuits.map((x) => x.name).join(', ') || 'none' : `${circuits.length} circuits`} />
-        <Fact k="Scanned" v={`${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}, ${(result.ms / 1000).toFixed(1)} s`} />
-        <Fact k={result.kind === 'repo' ? 'Commit' : 'Source'} v={result.kind === 'repo' ? (result.commit?.slice(0, 7) ?? 'default branch') : 'pasted, not stored'} />
+        {/* a sample button answers from a scan made ahead of time: say so, with no date or timing */}
+        <Fact
+          k="Scanned"
+          v={result.precomputed ? 'precomputed sample' : `${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}, ${(result.ms / 1000).toFixed(1)} s`}
+        />
+        <Fact k={result.kind === 'repo' ? 'Commit' : 'Source'} v={result.kind === 'repo' ? (result.commit?.slice(0, 7) ?? 'default branch') : result.precomputed ? 'built-in sample' : 'pasted, not stored'} />
       </dl>
 
       <Sec title="Findings" id={`c${ci}-findings`}>

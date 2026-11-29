@@ -1,10 +1,12 @@
-// Copies the zoo contracts and two official Midnight examples into data/samples.json for the scanner.
+// Copies the zoo contracts and two official Midnight examples (voting, and the retired election) into data/samples.json for the scanner.
 import fs from 'node:fs';
 import path from 'node:path';
 const here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const zoo = path.resolve(here, '../../zoo/contracts');
 const ledger9 = path.resolve(here, '../../zoo/ledger9/contracts');
 const fixtures = path.resolve(here, '../../engine/test/fixtures/src');
+// Midnight's current Voting example, copied unchanged under a short attribution header
+const upstream = path.resolve(here, '../data/upstream');
 if (!fs.existsSync(zoo)) { console.log('zoo not present; using committed samples'); process.exit(0); }
 const pick = (dir, f) => fs.readFileSync(path.join(dir, f), 'utf8');
 const samples = [
@@ -20,7 +22,8 @@ const samples = [
   { id: 'club-leaky', label: 'Members club', note: 'own leaf used as a lookup key', source: pick(zoo, 'club-leaky.compact') },
   { id: 'keyring-leaky', label: 'Keyring', note: 'public account id is the private key', source: pick(zoo, 'keyring-leaky.compact') },
   { id: 'poll-leaky', label: 'Poll (Ledger 9)', note: 'hash(choice) in an event', source: pick(ledger9, 'poll-leaky.compact') },
-  { id: 'election', label: 'Midnight example: election', note: 'official example', source: pick(fixtures, 'election.compact') },
+  { id: 'voting', label: 'Midnight example: voting', note: 'current official example (midnight-examples 4c4614c)', source: pick(upstream, 'voting.compact') },
+  { id: 'election', label: 'Midnight example: election (retired)', note: 'retired upstream on November 13, 2026, replaced by voting', source: pick(fixtures, 'election.compact') },
 ];
 fs.mkdirSync(path.resolve(here, '../data'), { recursive: true });
 fs.writeFileSync(path.resolve(here, '../data/samples.json'), JSON.stringify(samples, null, 1));
