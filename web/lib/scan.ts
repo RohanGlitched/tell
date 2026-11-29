@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Server-side scanning for the website: a pasted contract, or a public GitHub
-// repository fetched as a tarball. The same engine as the CLI.
+// repository fetched as a tarball. The same engine as the CLI, and the same tell.json: a
+// repository's policy applies to its contracts, and its `exclude` list leaves out the ones it
+// names (deliberately leaky examples, test fixtures), so the badge grades the real contracts.
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -10,7 +12,7 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { x as untar } from 'tar';
-import { findCompilers, findContracts, scanFile, type Compiler, type ContractResult } from '@tell/engine';
+import { findCompilers, listContracts, scanFile, POLICY_FILES, type Compiler, type ContractResult } from '@tell/engine';
 import { attachFixes } from './fixes';
 
 const MAX_SOURCE = 200_000;
@@ -68,6 +70,10 @@ export type ScanResponse = {
   ms: number;
   // a sample's result, made ahead of time by the same engine and compiler
   precomputed?: boolean;
+  // contracts the repository's tell.json excludes
+  excluded?: number;
+  // the scan stopped at the first grade F (the badge needs only the worst grade)
+  stoppedAtF?: boolean;
 };
 
 // The cheap checks on a pasted contract, before any compiler runs. Throws a UserError.
@@ -109,7 +115,25 @@ export function parseRepo(input: string): { owner: string; name: string; ref: st
   return { owner: m[1], name: m[2], ref: m[3]?.split('/')[0] ?? null };
 }
 
-export async function scanRepo(input: string, opts: { fixes?: boolean } = {}): Promise<ScanResponse> {
+// Run fn over items, at most `limit` at a time, keeping the results in order; stop() ends early.
+async function pool<T, R>(items: T[], limit: number, fn: (x: T) => Promise<R>, stop: (r: R) => boolean): Promise<R[]> {
+  const out: R[] = new Array(items.length);
+  let next = 0;
+  let done = false;
+  const worker = async () => {
+    while (!done && next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i]);
+      if (stop(out[i])) done = true;
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out.filter((r) => r !== undefined);
+}
+
+// fixes: attach verified patches (the scanner); worstOnly: only the worst grade matters (the
+// badge), so stop at the first F. Contracts compile a few at a time: each is its own process.
+export async function scanRepo(input: string, opts: { fixes?: boolean; worstOnly?: boolean } = {}): Promise<ScanResponse> {
   const t = Date.now();
   const r = parseRepo(input);
   if (!r) throw new UserError('Give a public GitHub repository, like `github.com/owner/repo`.');
@@ -147,30 +171,37 @@ export async function scanRepo(input: string, opts: { fixes?: boolean } = {}): P
         cwd: dir,
         filter: (p, e) => {
           const type = (e as unknown as { type?: string }).type;
-          return type === 'Directory' || ((type === 'File' || type === 'OldFile' || type === 'ContiguousFile') && p.endsWith('.compact'));
+          const file = type === 'File' || type === 'OldFile' || type === 'ContiguousFile';
+          return type === 'Directory' || (file && (p.endsWith('.compact') || POLICY_FILES.includes(path.posix.basename(p))));
         },
       }),
     );
     const top = fs.readdirSync(dir)[0];
     const root = top ? path.join(dir, top) : dir;
     const commit = sha ?? top?.match(/-([0-9a-f]{40})$/)?.[1] ?? null;
-    const files = findContracts(root).filter((f) => unsafeRefs(fs.readFileSync(f, 'utf8'), f, root).length === 0);
-    const contracts: ContractResult[] = [];
-    for (const f of files.slice(0, MAX_CONTRACTS)) {
-      if (Date.now() - t > 45_000) break;
+    // the repository's root: a tell.json is looked up no higher than this
+    fs.mkdirSync(path.join(root, '.git'), { recursive: true });
+    const listed = listContracts(root);
+    const files = listed.files.filter((f) => unsafeRefs(fs.readFileSync(f, 'utf8'), f, root).length === 0);
+    const one = async (f: string): Promise<ContractResult | undefined> => {
+      if (Date.now() - t > 45_000) return undefined;
       const res = await scanFile(f, list);
       const rel = path.relative(root, f).split(path.sep).join('/');
       // fixes only while there is time left; the findings come first
       if (opts.fixes !== false) await attachFixes(res, list, rel, t + 30_000);
       res.file = rel;
-      contracts.push(res);
-    }
+      return res;
+    };
+    const ran = await pool(files.slice(0, MAX_CONTRACTS), opts.fixes === false ? 3 : 2, one, (res) => !!opts.worstOnly && res?.grade === 'F');
+    const contracts = ran.filter((x): x is ContractResult => !!x);
     return {
       kind: 'repo',
       repo: `${r.owner}/${r.name}`,
       commit,
       contracts,
       skipped: files.length - contracts.length,
+      ...(listed.excluded.length ? { excluded: listed.excluded.length } : {}),
+      ...(opts.worstOnly && contracts.some((c) => c.grade === 'F') && contracts.length < files.length ? { stoppedAtF: true } : {}),
       compilers: list.map((c) => c.version),
       ms: Date.now() - t,
     };

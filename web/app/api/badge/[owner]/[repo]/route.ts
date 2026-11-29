@@ -3,8 +3,10 @@
 //
 // README badge: GET /api/badge/<owner>/<repo> answers an SVG "Tell | grade B" for a public
 // GitHub repository, graded by its worst contract on the default branch. The scan is the same
-// as the scanner's repository scan; results are cached for a day (data cache and CDN), so a
-// README view almost never runs the compiler.
+// as the scanner's repository scan, so a repository's tell.json applies and its `exclude` list
+// keeps deliberately leaky examples out of the grade. Results are cached for a day (data cache
+// and CDN), so a README view almost never runs the compiler; a first scan compiles three
+// contracts at a time and stops at the first F, since only the worst grade is shown.
 
 import { unstable_cache } from 'next/cache';
 import { scanRepo, UserError } from '@/lib/scan';
@@ -20,7 +22,7 @@ const TIMEOUT = 50_000;
 type Verdict = { state: BadgeState; commit: string | null; at: string };
 
 async function grade(owner: string, name: string): Promise<Verdict> {
-  const r = await scanRepo(`${owner}/${name}`, { fixes: false });
+  const r = await scanRepo(`${owner}/${name}`, { fixes: false, worstOnly: true });
   const ok = r.contracts.filter((c) => c.ok && c.grade);
   let state: BadgeState;
   if (r.contracts.length === 0) state = 'no contracts';

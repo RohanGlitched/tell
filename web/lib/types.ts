@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
 // Shapes shared by the scanner UI and the API (kept free of Node imports).
 export type Severity = 'critical' | 'high' | 'medium' | 'low' | 'info';
 export type FindingKind = 'guessable-hash' | 'secret-published' | 'published' | 'branch' | 'predicate' | 'linkable' | 'attributable' | 'shielded-coin' | 'derivable-secret';
@@ -89,6 +92,8 @@ export type ScanResponse = {
   commit?: string | null;
   contracts: ContractResult[];
   skipped?: number;
+  // contracts the repository's tell.json excludes from the scan
+  excluded?: number;
   compilers: string[];
   ms: number;
   // a sample's result, made ahead of time by the same engine and compiler

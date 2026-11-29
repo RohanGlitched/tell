@@ -12,7 +12,8 @@
 //     "circuits": { "enroll": { "once": true }, "check": { "caller": "identified" } },
 //     "caller": "anonymous",
 //     "intended": [{ "kind": "published", "field": "winner", "reason": "the draw is public" }],
-//     "files": { "contracts/board.compact": { "circuits": { "post": { "once": true } } } }
+//     "files": { "contracts/board.compact": { "circuits": { "post": { "once": true } } } },
+//     "exclude": ["test/fixtures/**", "examples/**/*-leaky*"]
 //   }
 //
 // witnesses / arguments  "secret": treat it as private data whatever its name says.
@@ -29,6 +30,11 @@
 //                        given key (kind, circuit, field, source) is kept but marked suppressed.
 // files                  per-file overrides, keyed by a path relative to the policy file (or
 //                        a file name); merged over the top-level settings.
+// exclude                contracts not to scan when Tell walks a directory (`tell .`, the
+//                        Action, the website's repository scan and badge): globs relative to
+//                        the policy file, with `*` (within a folder), `**` (any folders) and `?`.
+//                        Deliberately leaky examples and test fixtures belong here. A contract
+//                        named on the command line is still scanned.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -45,7 +51,7 @@ export type PolicyBody = {
   caller?: CallerModel;
   intended?: Intended[];
 };
-export type Policy = PolicyBody & { version?: number; files?: Record<string, PolicyBody> };
+export type Policy = PolicyBody & { version?: number; files?: Record<string, PolicyBody>; exclude?: string[] };
 // A policy resolved for one contract file, with where it came from.
 export type ResolvedPolicy = PolicyBody & { source: string };
 
@@ -67,7 +73,7 @@ export function parsePolicy(text: string, where = 'policy'): Policy {
   const obj = (v: unknown, at: string): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : fail(`${at} must be an object`));
   const body = (v: unknown, at: string, top: boolean): PolicyBody => {
     const o = obj(v, at);
-    const allowed = ['witnesses', 'arguments', 'circuits', 'caller', 'intended', ...(top ? ['version', 'files', '$schema'] : [])];
+    const allowed = ['witnesses', 'arguments', 'circuits', 'caller', 'intended', ...(top ? ['version', 'files', 'exclude', '$schema'] : [])];
     for (const k of Object.keys(o)) if (!allowed.includes(k)) fail(`${at}: unknown key "${k}" (expected ${allowed.join(', ')})`);
     const vis = (m: unknown, a: string) => {
       const r = obj(m, a);
@@ -107,6 +113,11 @@ export function parsePolicy(text: string, where = 'policy'): Policy {
   const top = body(j, where, true) as Policy;
   const o = j as Record<string, unknown>;
   if (o.version !== undefined && o.version !== 1) fail(`version must be 1`);
+  if (o.exclude !== undefined) {
+    if (!Array.isArray(o.exclude) || o.exclude.some((g) => typeof g !== 'string' || !g.trim())) fail(`exclude must be a list of glob patterns`);
+    top.exclude = (o.exclude as string[]).map((g) => g.trim());
+    for (const g of top.exclude) if (path.isAbsolute(g) || /^[A-Za-z]:/.test(g) || g.split('/').includes('..')) fail(`exclude: "${g}" must be a path inside the project, relative to the policy file`);
+  }
   if (o.files !== undefined) {
     top.files = {};
     for (const [k, v] of Object.entries(obj(o.files, `${where}.files`))) top.files[k] = body(v, `${where}.files["${k}"]`, false);
@@ -146,6 +157,49 @@ export function resolvePolicy(policy: Policy, policyFile: string | null, contrac
   return out;
 }
 
+// `zoo/**/*-leaky*` as a regular expression over a relative path with forward slashes. `**`
+// matches any number of folders (none included), `*` anything within one folder, `?` one
+// character. A pattern without a slash matches a file name in any folder, as in .gitignore; a
+// pattern ending in `/` or naming a folder matches everything under it.
+export function globToRegExp(glob: string): RegExp {
+  let g = glob.replace(/\\/g, '/').replace(/^\.\//, '');
+  if (!g.includes('/') || (g.endsWith('/') && !g.slice(0, -1).includes('/'))) g = '**/' + g;
+  if (g.endsWith('/')) g += '**';
+  let re = '';
+  for (let i = 0; i < g.length; i++) {
+    const c = g[i];
+    if (c === '*' && g[i + 1] === '*') {
+      const slash = g[i + 2] === '/';
+      re += slash ? '(?:[^/]*/)*' : '.*';
+      i += slash ? 2 : 1;
+    } else if (c === '*') re += '[^/]*';
+    else if (c === '?') re += '[^/]';
+    else re += c.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+  }
+  // a folder name matches what is inside it too
+  return new RegExp(`^${re}(?:/.*)?$`);
+}
+
+// The exclude pattern of `policy` (read from `policyFile`, or inline for `root`) that matches the
+// contract, if any.
+export function excludedBy(policy: Policy, base: string, contractFile: string): string | null {
+  const rel = path.relative(base, path.resolve(contractFile)).split(path.sep).join('/');
+  if (rel.startsWith('../') || path.isAbsolute(rel)) return null;
+  return (policy.exclude ?? []).find((g) => globToRegExp(g).test(rel)) ?? null;
+}
+
+// Read a policy file for its exclude list; a list (saved results) or a broken file excludes
+// nothing here (scanning the contract reports the broken file).
+export function readPolicyFile(p: string): Policy | null {
+  try {
+    const text = fs.readFileSync(p, 'utf8');
+    if (/^\s*\[/.test(text)) return null;
+    return parsePolicy(text, p);
+  } catch {
+    return null;
+  }
+}
+
 // Load the policy for a contract: an explicit file, an inline object, or the nearest file found.
 export function policyFor(contractFile: string, opt: { policyFile?: string | null; policy?: Policy } = {}): ResolvedPolicy | undefined {
   if (opt.policy) return resolvePolicy(opt.policy, null, contractFile);
@@ -155,7 +209,10 @@ export function policyFor(contractFile: string, opt: { policyFile?: string | nul
   const text = fs.readFileSync(p, 'utf8');
   // A found tell.json that is a list is saved scan results (tell --json-out tell.json), not a policy.
   if (!opt.policyFile && /^\s*\[/.test(text)) return undefined;
-  return resolvePolicy(parsePolicy(text, p), p, contractFile);
+  const pol = parsePolicy(text, p);
+  // a file that only lists what not to scan says nothing about this contract's intent
+  if (!(['witnesses', 'arguments', 'circuits', 'caller', 'intended', 'files'] as const).some((k) => pol[k] !== undefined)) return undefined;
+  return resolvePolicy(pol, p, contractFile);
 }
 
 // Lookups the analysis uses. Own keys only: a circuit is called `constructor`, and
