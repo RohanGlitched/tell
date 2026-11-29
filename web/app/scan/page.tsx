@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+
 import type { Metadata } from 'next';
 import Scanner from '@/components/Scanner';
 import samples from '@/data/samples.json';

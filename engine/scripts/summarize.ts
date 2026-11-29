@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
 // Turns survey/results.json into the anonymized aggregate the website shows.
 // Team names never leave this script: projects become "Project 01…", in a
 // stable order, until a team agrees to be named.

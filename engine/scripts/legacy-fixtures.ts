@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
 // Writes the Ledger 8 zoo compiled with another compiler, so tests can check that findings do not
 // depend on which compiler built the circuit:
 //   npx tsx scripts/legacy-fixtures.ts                  0.30.0 -> test/fixtures/r2c-legacy (older binding shape)

@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
 // Copies the live contracts' deployment records into the web app, so the site builds on its own:
 // the two demo ballots, and Tell Desk with its public-state reader (desk/src/view.ts, codec.ts)
 // under vendor/desk. The contracts' generated code in lib/contracts is not copied from zoo/ or

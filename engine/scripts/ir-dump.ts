@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
 // Prints the IR Tell analyses for one contract (reduce-to-circuit, plus the constructor), as the
 // compiler that the pragma picks produced it.
 //   npx tsx scripts/ir-dump.ts path/to/contract.compact [--compiler 0.36.0] > ir.txt

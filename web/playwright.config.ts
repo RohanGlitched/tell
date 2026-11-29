@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
 // Browser tests for the website. Runs against a dev server on port 3211 (started if none is
 // running), against the production build with PW_SERVER=start (after `npm run build -w web`;
 // what CI does), or against any deployment with PW_BASE_URL=https://….

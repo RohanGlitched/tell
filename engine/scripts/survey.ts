@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
 // Scans every cloned repository under a directory and writes one JSON result
 // per repository, pinned to the commit that was scanned.
 //   npx tsx scripts/survey.ts ~/mn/survey ../survey/results.json

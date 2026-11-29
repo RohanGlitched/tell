@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+
 import crypto from 'node:crypto';
 import type { Metadata } from 'next';
 import Link from 'next/link';

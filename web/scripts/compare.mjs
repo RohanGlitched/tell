@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
 // Turns the head-to-head benchmark (bench/results/scores.json, made by `node bench/score.mjs`)
 // into web/data/compare.json for the "How Tell compares" table. Run after a benchmark run:
 //   node web/scripts/compare.mjs

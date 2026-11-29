@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Rohan Borade
+# SPDX-License-Identifier: Apache-2.0
+#
 # Tell reviewing pull requests in this repository: any change to demo/ is scanned, leaking lines get
 # an inline comment with the bits revealed and a verified fix as a suggestion, and the job summary
 # shows the grade before and after. Uses the Action from this checkout (`uses: ./`); other

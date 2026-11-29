@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
 // Copies the zoo contracts and two official Midnight examples (voting, and the retired election) into data/samples.json for the scanner.
 import fs from 'node:fs';
 import path from 'node:path';

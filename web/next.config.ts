@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+
 import path from 'node:path';
 import type { NextConfig } from 'next';
 

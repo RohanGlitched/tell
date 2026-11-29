@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
 // Precomputes the scanner's sample results so the "Try" buttons answer at once,
 // even on a cold server. Rerun after any engine change (run from WSL, where the
 // Compact compilers are installed):  npx tsx web/scripts/sample-results.ts

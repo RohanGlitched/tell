@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
 // Scans the leak zoo and checks each contract on its own: every leaky contract must have a
 // finding at medium or worse, every fix must have none. Used by CI across compiler versions.
 //   npx tsx scripts/zoo-check.ts                     the compiler each pragma picks

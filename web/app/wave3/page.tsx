@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { adoption, fmtDate, wave3, type CriterionId, type FeedbackRow } from '@/lib/content';
