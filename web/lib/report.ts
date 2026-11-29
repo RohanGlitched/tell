@@ -46,7 +46,7 @@ export function toSarif(result: ScanResponse): string {
           driver: {
             name: 'Tell',
             informationUri: 'https://github.com/RohanGlitched/tell',
-            version: '1.0.0',
+            version: '1.2.0',
             rules: ids.map((id) => {
               const [, k, sev] = id.split('/') as [string, FindingKind, Severity];
               return {

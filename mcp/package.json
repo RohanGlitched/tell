@@ -1,6 +1,6 @@
-﻿{
+{
   "name": "tell-compact-mcp",
-  "version": "0.1.0",
+  "version": "1.2.0",
   "description": "Tell as an MCP server: coding agents check what a Midnight Compact contract reveals before it ships.",
   "type": "module",
   "license": "Apache-2.0",

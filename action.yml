@@ -115,7 +115,7 @@ runs:
         npx --prefix "${{ github.action_path }}/engine" tsx "${{ github.action_path }}/engine/src/action.ts" --results "$TELL_RESULTS" \
           || echo "::warning title=Tell::the review step failed; the scan result stands"
     - if: ${{ inputs.upload-sarif == 'true' && always() }}
-      uses: github/codeql-action/upload-sarif@v3
+      uses: github/codeql-action/upload-sarif@v4
       with:
         sarif_file: ${{ steps.scan.outputs.sarif }}
         category: tell

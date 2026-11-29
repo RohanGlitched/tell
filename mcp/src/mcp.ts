@@ -12,7 +12,7 @@ import { compareResults, scan, summarize } from './tell.js';
 import type { Policy } from '@tell/engine';
 import { reportText } from './format.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '1.2.0';
 
 const ok = (text: string, structured: Record<string, unknown>): CallToolResult => ({ content: [{ type: 'text', text }], structuredContent: structured });
 const fail = (text: string): CallToolResult => ({ content: [{ type: 'text', text }], isError: true });
