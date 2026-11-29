@@ -1,539 +1,10 @@
 {
   "tool": "tell-policy",
-  "version": "0.1.0 (d62e618)",
+  "version": "1.2.0 (477d4b3)",
   "repo": "https://github.com/RohanGlitched/tell",
   "configuration": "with the declared-intent policy bench/policies/tell.json",
   "command": "npx tsx engine/src/cli.ts <file> --json --policy bench/policies/tell.json",
   "files": [
-    {
-      "id": "zoo/ballot-fixed.compact",
-      "status": "complete",
-      "note": "compact 0.31.1",
-      "findings": [
-        {
-          "rule": "linkable",
-          "severity": "low",
-          "native": "low",
-          "line": 28,
-          "circuit": "register",
-          "message": "voterKey() is hidden, but leaves the same tag every time. `voters` insert receives persistentHash(… voterKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag. The same tag appears in `register`, `vote`, so those transactions can be tied to one person.",
-          "quantity": null,
-          "privacy": true
-        },
-        {
-          "rule": "linkable",
-          "severity": "low",
-          "native": "low",
-          "line": 33,
-          "circuit": "vote",
-          "message": "voterKey() is hidden, but leaves the same tag every time. `voters` member receives persistentHash(… voterKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag. The same tag appears in `register`, `vote`, so those transactions can be tied to one person.",
-          "quantity": null,
-          "privacy": true
-        }
-      ]
-    },
-    {
-      "id": "zoo/ballot-leaky.compact",
-      "status": "complete",
-      "note": "compact 0.31.1",
-      "findings": [
-        {
-          "rule": "linkable",
-          "severity": "low",
-          "native": "low",
-          "line": 27,
-          "circuit": "register",
-          "message": "voterKey() is hidden, but leaves the same tag every time. `voters` insert receives persistentHash(… voterKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag. The same tag appears in `register`, `vote`, so those transactions can be tied to one person.",
-          "quantity": null,
-          "privacy": true
-        },
-        {
-          "rule": "linkable",
-          "severity": "low",
-          "native": "low",
-          "line": 32,
-          "circuit": "vote",
-          "message": "voterKey() is hidden, but leaves the same tag every time. `voters` member receives persistentHash(… voterKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag. The same tag appears in `register`, `vote`, so those transactions can be tied to one person.",
-          "quantity": null,
-          "privacy": true
-        },
-        {
-          "rule": "guessable-hash",
-          "severity": "critical",
-          "native": "critical",
-          "line": 36,
-          "circuit": "vote",
-          "message": "choice() is hidden behind a persistentHash anyone can reverse. `ballots` receives persistentHash(… choice() …), but the only unknown input is choice() (Uint<8>), about 2 bits. Anyone reading the chain can try every value (at most 4 tries) and recover it.",
-          "quantity": "2 bits",
-          "privacy": true
-        }
-      ]
-    },
-    {
-      "id": "zoo/board-fixed.compact",
-      "status": "complete",
-      "note": "compact 0.31.1",
-      "findings": [
-        {
-          "rule": "published",
-          "severity": "info",
-          "native": "info",
-          "line": 26,
-          "circuit": "join",
-          "message": "argument `leaf` is published in the clear. `members` insert receives argument `leaf` (Bytes<32>, 256 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "256 bits",
-          "privacy": true
-        },
-        {
-          "rule": "published",
-          "severity": "info",
-          "native": "info",
-          "line": 38,
-          "circuit": "post",
-          "message": "argument `text` is published in the clear. `posts` insert receives argument `text` (Bytes<32>, 256 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "256 bits",
-          "privacy": true
-        }
-      ]
-    },
-    {
-      "id": "zoo/board-leaky.compact",
-      "status": "complete",
-      "note": "compact 0.31.1",
-      "findings": [
-        {
-          "rule": "linkable",
-          "severity": "low",
-          "native": "low",
-          "line": 25,
-          "circuit": "join",
-          "message": "memberKey() is hidden, but leaves the same tag every time. `members` insert receives persistentHash(… memberKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag. The same tag appears in `join`, `post`, so those transactions can be tied to one person.",
-          "quantity": null,
-          "privacy": true
-        },
-        {
-          "rule": "linkable",
-          "severity": "low",
-          "native": "low",
-          "line": 30,
-          "circuit": "post",
-          "message": "memberKey() is hidden, but leaves the same tag every time. `members` member receives persistentHash(… memberKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag. The same tag appears in `join`, `post`, so those transactions can be tied to one person.",
-          "quantity": null,
-          "privacy": true
-        },
-        {
-          "rule": "published",
-          "severity": "info",
-          "native": "info",
-          "line": 32,
-          "circuit": "post",
-          "message": "argument `text` is published in the clear. `posts` insert receives argument `text` (Bytes<32>, 256 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "256 bits",
-          "privacy": true
-        },
-        {
-          "rule": "attributable",
-          "severity": "medium",
-          "native": "medium",
-          "line": 33,
-          "circuit": "post",
-          "message": "every `post` stores the same tag derived from memberKey(). `authors` insert stores persistentHash(… memberKey() …) as data on each call. The value is the same every time for the same holder, so all of one holder's `post` actions line up, and identifying one identifies all of them.",
-          "quantity": null,
-          "privacy": true
-        }
-      ]
-    },
-    {
-      "id": "zoo/club-fixed.compact",
-      "status": "complete",
-      "note": "compact 0.31.1",
-      "findings": [
-        {
-          "rule": "published",
-          "severity": "info",
-          "native": "info",
-          "line": 26,
-          "circuit": "join",
-          "message": "argument `leaf` is published in the clear. `members` insert receives argument `leaf` (Bytes<32>, 256 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "256 bits",
-          "privacy": true
-        },
-        {
-          "rule": "linkable",
-          "severity": "info",
-          "native": "info",
-          "line": 37,
-          "circuit": "claim",
-          "message": "memberKey() is hidden, but leaves the same tag every time. `spent` member receives persistentHash(… memberKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag.",
-          "quantity": null,
-          "privacy": true
-        }
-      ]
-    },
-    {
-      "id": "zoo/club-leaky.compact",
-      "status": "complete",
-      "note": "compact 0.31.1",
-      "findings": [
-        {
-          "rule": "published",
-          "severity": "info",
-          "native": "info",
-          "line": 24,
-          "circuit": "join",
-          "message": "argument `leaf` is published in the clear. `members` insert receives argument `leaf` (Bytes<32>, 256 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "256 bits",
-          "privacy": true
-        },
-        {
-          "rule": "linkable",
-          "severity": "medium",
-          "native": "medium",
-          "line": 28,
-          "circuit": "claim",
-          "message": "which member made each `claim` call shows on chain. `claim` looks up persistentHash(… memberKey() …) in `members`, and the key of a lookup is part of the public transcript. The tag is the same on every call and equals the caller's registered entry, so each call is tied to that member, and all of one member's calls line up. Proving membership this way is not anonymous.",
-          "quantity": null,
-          "privacy": true
-        }
-      ]
-    },
-    {
-      "id": "zoo/deposit-fixed.compact",
-      "status": "complete",
-      "note": "compact 0.31.1",
-      "findings": [
-        {
-          "rule": "linkable",
-          "severity": "info",
-          "native": "info",
-          "line": 34,
-          "circuit": "bid",
-          "message": "bidderKey() is hidden, but leaves the same tag every time. `bids` member receives persistentHash(… bidderKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag.",
-          "quantity": null,
-          "privacy": true
-        },
-        {
-          "rule": "published",
-          "severity": "info",
-          "native": "info",
-          "line": 22,
-          "circuit": "constructor",
-          "message": "argument `maxBid` is published in the clear. `ceiling` write receives argument `maxBid` (Uint<64>, 64 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "64 bits",
-          "privacy": true
-        }
-      ]
-    },
-    {
-      "id": "zoo/deposit-leaky.compact",
-      "status": "complete",
-      "note": "compact 0.31.1",
-      "findings": [
-        {
-          "rule": "linkable",
-          "severity": "info",
-          "native": "info",
-          "line": 28,
-          "circuit": "bid",
-          "message": "bidderKey() is hidden, but leaves the same tag every time. `bids` member receives persistentHash(… bidderKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag.",
-          "quantity": null,
-          "privacy": true
-        },
-        {
-          "rule": "published",
-          "severity": "medium",
-          "native": "medium",
-          "line": 29,
-          "circuit": "bid",
-          "message": "bidAmount(), a private value, becomes a public token amount. `kernel.incUnshieldedInputs` moves or mints tokens in the clear, and bidAmount() (Uint<64>) from private state is part of it. Unshielded amounts are public, so the value is on chain once this runs, while elsewhere this contract keeps it behind a hash or commitment.",
-          "quantity": "40 bits",
-          "privacy": true
-        }
-      ]
-    },
-    {
-      "id": "zoo/faucet-fixed.compact",
-      "status": "complete",
-      "note": "compact 0.31.1",
-      "findings": []
-    },
-    {
-      "id": "zoo/faucet-leaky.compact",
-      "status": "complete",
-      "note": "compact 0.31.1",
-      "findings": [
-        {
-          "rule": "shielded-coin",
-          "severity": "medium",
-          "native": "medium",
-          "line": 27,
-          "circuit": "claim",
-          "message": "who receives this shielded coin can be confirmed: its nonce is public. The coin commitment in this transaction is a hash of the coin's nonce, color, value and recipient. The nonce comes from public data only (ledger state, a counter or a constant), so anyone can recompute it. Then ownPublicKey().bytes, the recipient, can be tested against known wallet keys, one hash per candidate. The shielded output hides less than it appears to.",
-          "quantity": null,
-          "privacy": true
-        }
-      ]
-    },
-    {
-      "id": "zoo/keyring-fixed.compact",
-      "status": "complete",
-      "note": "compact 0.31.1",
-      "findings": [
-        {
-          "rule": "linkable",
-          "severity": "info",
-          "native": "info",
-          "line": 27,
-          "circuit": "register",
-          "message": "seed() is hidden, but leaves the same tag every time. `accounts` insert receives persistentHash(… seed() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag.",
-          "quantity": null,
-          "privacy": true
-        },
-        {
-          "rule": "linkable",
-          "severity": "info",
-          "native": "info",
-          "line": 27,
-          "circuit": "register",
-          "message": "seed() is hidden, but leaves the same tag every time. `accounts` insert receives persistentHash(… seed() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag.",
-          "quantity": null,
-          "privacy": true
-        }
-      ]
-    },
-    {
-      "id": "zoo/keyring-leaky.compact",
-      "status": "complete",
-      "note": "compact 0.31.1",
-      "findings": [
-        {
-          "rule": "linkable",
-          "severity": "info",
-          "native": "info",
-          "line": 24,
-          "circuit": "register",
-          "message": "seed() is hidden, but leaves the same tag every time. `accounts` insert receives persistentHash(… seed() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag.",
-          "quantity": null,
-          "privacy": true
-        },
-        {
-          "rule": "derivable-secret",
-          "severity": "critical",
-          "native": "critical",
-          "line": 24,
-          "circuit": "register",
-          "message": "the private key of this public key is on the ledger. `accounts` insert receives ecMulGenerator(k), a public key whose private key is k. Here k is computed only from a value this contract also publishes (a hash of seed()), with nothing secret mixed in, so anyone who reads the ledger can compute k: decrypt what is encrypted to this key, or sign as it.",
-          "quantity": null,
-          "privacy": true
-        }
-      ]
-    },
-    {
-      "id": "zoo/payband-fixed.compact",
-      "status": "complete",
-      "note": "compact 0.31.1",
-      "findings": [
-        {
-          "rule": "published",
-          "severity": "info",
-          "native": "info",
-          "line": 33,
-          "circuit": "file",
-          "message": "argument `employee` is published in the clear. `records` insert receives argument `employee` (Uint<32>, 32 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "32 bits",
-          "privacy": true
-        },
-        {
-          "rule": "published",
-          "severity": "info",
-          "native": "info",
-          "line": 22,
-          "circuit": "constructor",
-          "message": "argument `owner` is published in the clear. `employer` write receives argument `owner` (Bytes<32>, 256 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "256 bits",
-          "privacy": true
-        }
-      ]
-    },
-    {
-      "id": "zoo/payband-leaky.compact",
-      "status": "complete",
-      "note": "compact 0.31.1",
-      "findings": [
-        {
-          "rule": "published",
-          "severity": "info",
-          "native": "info",
-          "line": 36,
-          "circuit": "file",
-          "message": "argument `employee` is published in the clear. `records` insert receives argument `employee` (Uint<32>, 32 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "32 bits",
-          "privacy": true
-        },
-        {
-          "rule": "guessable-hash",
-          "severity": "critical",
-          "native": "critical",
-          "line": 36,
-          "circuit": "file",
-          "message": "salary() is hidden behind a persistentHash anyone can reverse. `records` receives persistentHash(… salary() …), but the only unknown input is salary() (Uint<32>), about 32 bits. Anyone reading the chain can try every value (at most 2^32 tries) and recover it.",
-          "quantity": "32 bits",
-          "privacy": true
-        },
-        {
-          "rule": "published",
-          "severity": "info",
-          "native": "info",
-          "line": 21,
-          "circuit": "constructor",
-          "message": "argument `owner` is published in the clear. `employer` write receives argument `owner` (Bytes<32>, 256 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "256 bits",
-          "privacy": true
-        }
-      ]
-    },
-    {
-      "id": "zoo/raffle-fixed.compact",
-      "status": "complete",
-      "note": "compact 0.31.1",
-      "findings": [
-        {
-          "rule": "published",
-          "severity": "info",
-          "native": "info",
-          "line": 34,
-          "circuit": "reveal",
-          "message": "argument `n` is published in the clear. `drawn` write receives argument `n` (Uint<16>, 16 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "16 bits",
-          "privacy": true
-        }
-      ]
-    },
-    {
-      "id": "zoo/raffle-leaky.compact",
-      "status": "complete",
-      "note": "compact 0.31.1",
-      "findings": [
-        {
-          "rule": "published",
-          "severity": "info",
-          "native": "info",
-          "line": 34,
-          "circuit": "reveal",
-          "message": "argument `n` is published in the clear. `drawn` write receives argument `n` (Uint<16>, 16 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "16 bits",
-          "privacy": true
-        },
-        {
-          "rule": "guessable-hash",
-          "severity": "critical",
-          "native": "critical",
-          "line": 27,
-          "circuit": "constructor",
-          "message": "winningNumber() is hidden behind a persistentHash anyone can reverse. `sealedDraw` receives persistentHash(… winningNumber() …), but the only unknown input is winningNumber() (Uint<16>), about 14 bits. Anyone reading the chain can try every value (at most 16,384 tries) and recover it.",
-          "quantity": "14 bits",
-          "privacy": true
-        }
-      ]
-    },
-    {
-      "id": "zoo/reserve-fixed.compact",
-      "status": "complete",
-      "note": "compact 0.31.1",
-      "findings": [
-        {
-          "rule": "linkable",
-          "severity": "info",
-          "native": "info",
-          "line": 33,
-          "circuit": "bid",
-          "message": "bidderKey() is hidden, but leaves the same tag every time. `bids` member receives persistentHash(… bidderKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag.",
-          "quantity": null,
-          "privacy": true
-        },
-        {
-          "rule": "published",
-          "severity": "info",
-          "native": "info",
-          "line": 21,
-          "circuit": "constructor",
-          "message": "argument `r` is published in the clear. `reserve` write receives argument `r` (Uint<64>, 64 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "64 bits",
-          "privacy": true
-        }
-      ]
-    },
-    {
-      "id": "zoo/reserve-leaky.compact",
-      "status": "complete",
-      "note": "compact 0.31.1",
-      "findings": [
-        {
-          "rule": "linkable",
-          "severity": "info",
-          "native": "info",
-          "line": 35,
-          "circuit": "bid",
-          "message": "bidderKey() is hidden, but leaves the same tag every time. `bids` member receives persistentHash(… bidderKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag.",
-          "quantity": null,
-          "privacy": true
-        },
-        {
-          "rule": "branch",
-          "severity": "medium",
-          "native": "medium",
-          "line": 37,
-          "circuit": "bid",
-          "message": "whether `qualified` is touched depends on amount(). This insert on `qualified` only happens on one side of a condition involving amount(). The public transcript shows which side ran, so observers learn the condition's outcome.",
-          "quantity": "1 bits",
-          "privacy": true
-        },
-        {
-          "rule": "published",
-          "severity": "info",
-          "native": "info",
-          "line": 24,
-          "circuit": "constructor",
-          "message": "argument `r` is published in the clear. `reserve` write receives argument `r` (Uint<64>, 64 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "64 bits",
-          "privacy": true
-        }
-      ]
-    },
-    {
-      "id": "zoo/vault-fixed.compact",
-      "status": "complete",
-      "note": "compact 0.31.1",
-      "findings": [
-        {
-          "rule": "linkable",
-          "severity": "info",
-          "native": "info",
-          "line": 23,
-          "circuit": "claim",
-          "message": "secretKey() is hidden, but leaves the same tag every time. `owner` write receives persistentHash(… secretKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag.",
-          "quantity": null,
-          "privacy": true
-        }
-      ]
-    },
-    {
-      "id": "zoo/vault-leaky.compact",
-      "status": "complete",
-      "note": "compact 0.31.1",
-      "findings": [
-        {
-          "rule": "secret-published",
-          "severity": "critical",
-          "native": "critical",
-          "line": 19,
-          "circuit": "claim",
-          "message": "secretKey() looks like a secret key, and it is published. `owner` write receives secretKey() (Bytes<32>) in a form anyone can read back. Anyone who sees this transaction can act as its owner.",
-          "quantity": "256 bits",
-          "privacy": true
-        }
-      ]
-    },
     {
       "id": "cases/L01-assert-bound-hash.compact",
       "status": "complete",
@@ -555,7 +26,7 @@
           "native": "critical",
           "line": 22,
           "circuit": "rate",
-          "message": "rating() is hidden behind a persistentHash anyone can reverse. `ratings` receives persistentHash(… rating() …), but the only unknown input is rating() (Uint<64>), about 4 bits. Anyone reading the chain can try every value (at most 16 tries) and recover it.",
+          "message": "rating() is hidden behind a persistentHash anyone can reverse. `ratings` receives persistentHash(… rating() …), but the only unknown input is rating() (Uint<64>), about 4 bits. Anyone reading the chain can try every value (at most 10 tries) and recover it.",
           "quantity": "4 bits",
           "privacy": true
         }
@@ -609,7 +80,7 @@
           "native": "critical",
           "line": 21,
           "circuit": "record",
-          "message": "income() is hidden behind a persistentHash anyone can reverse. `incomes` receives persistentHash(… income() …), but the only unknown input is income() (Uint<32>), about 20 bits. Anyone reading the chain can try every value (at most 1,048,576 tries) and recover it.",
+          "message": "income() is hidden behind a persistentHash anyone can reverse. `incomes` receives persistentHash(… income() …), but the only unknown input is income() (Uint<32>), about 20 bits. Anyone reading the chain can try every value (at most 1,000,000 tries) and recover it.",
           "quantity": "20 bits",
           "privacy": true
         }
@@ -636,7 +107,7 @@
           "native": "critical",
           "line": 21,
           "circuit": "pick_",
-          "message": "pick() is hidden behind a persistentCommit anyone can reverse. `picks` receives persistentCommit(… pick() …), but the only unknown input is pick() (Uint<8>), about 2 bits. Anyone reading the chain can try every value (at most 4 tries) and recover it.",
+          "message": "pick() is hidden behind a persistentCommit anyone can reverse. `picks` receives persistentCommit(… pick() …), but the only unknown input is pick() (Uint<8>), about 2 bits. Anyone reading the chain can try every value (at most 3 tries) and recover it.",
           "quantity": "2 bits",
           "privacy": true
         }
@@ -653,7 +124,7 @@
           "native": "critical",
           "line": 23,
           "circuit": "pick_",
-          "message": "pick() is hidden behind a persistentCommit anyone can reverse. `picks` receives persistentCommit(… pick() …), but the only unknown input is pick() (Uint<8>), about 2 bits. Anyone reading the chain can try every value (at most 4 tries) and recover it.",
+          "message": "pick() is hidden behind a persistentCommit anyone can reverse. `picks` receives persistentCommit(… pick() …), but the only unknown input is pick() (Uint<8>), about 2 bits. Anyone reading the chain can try every value (at most 3 tries) and recover it.",
           "quantity": "2 bits",
           "privacy": true
         }
@@ -1165,7 +636,7 @@
     {
       "id": "examples/examples/battleship/contract/battleship.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "linkable",
@@ -1193,8 +664,8 @@
           "native": "info",
           "line": 130,
           "circuit": "player1Shoot",
-          "message": "argument `x` is published in the clear. `board2Hits` member receives argument `x` (Uint<8>, 8 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "8 bits",
+          "message": "argument `x` is published in the clear. `board2Hits` member receives argument `x` (Uint<8>, 5 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "5 bits",
           "privacy": true
         },
         {
@@ -1203,8 +674,8 @@
           "native": "info",
           "line": 133,
           "circuit": "player1Shoot",
-          "message": "argument `x` is published in the clear. `player1Shot` pushFront receives argument `x` (Uint<8>, 8 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "8 bits",
+          "message": "argument `x` is published in the clear. `player1Shot` pushFront receives argument `x` (Uint<8>, 5 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "5 bits",
           "privacy": true
         },
         {
@@ -1213,8 +684,8 @@
           "native": "info",
           "line": 152,
           "circuit": "player2Shoot",
-          "message": "argument `x` is published in the clear. `board1Hits` member receives argument `x` (Uint<8>, 8 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "8 bits",
+          "message": "argument `x` is published in the clear. `board1Hits` member receives argument `x` (Uint<8>, 5 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "5 bits",
           "privacy": true
         },
         {
@@ -1223,8 +694,8 @@
           "native": "info",
           "line": 155,
           "circuit": "player2Shoot",
-          "message": "argument `x` is published in the clear. `player2Shot` pushFront receives argument `x` (Uint<8>, 8 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "8 bits",
+          "message": "argument `x` is published in the clear. `player2Shot` pushFront receives argument `x` (Uint<8>, 5 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "5 bits",
           "privacy": true
         },
         {
@@ -1292,7 +763,7 @@
     {
       "id": "examples/examples/calculator/contract/calculator.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -1379,7 +850,7 @@
     {
       "id": "examples/examples/election/contract/election.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "linkable",
@@ -1466,7 +937,7 @@
     {
       "id": "examples/examples/hello-world/contract/hello-world.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -1483,7 +954,7 @@
     {
       "id": "examples/examples/private-bid/contract/private-bid.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "linkable",
@@ -1540,7 +1011,7 @@
     {
       "id": "examples/examples/private-party/contract/private-party.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -1587,7 +1058,7 @@
     {
       "id": "examples/examples/private-tip-jar/contract/private-tip-jar.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -1664,7 +1135,7 @@
     {
       "id": "examples/examples/private-tip-jar/contract/tip-token.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -1681,7 +1152,7 @@
     {
       "id": "examples/examples/secret-message/contract/secret-message.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "linkable",
@@ -1728,7 +1199,7 @@
     {
       "id": "examples/examples/shielded-chips/contract/chips.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -1945,7 +1416,7 @@
     {
       "id": "examples/examples/shielded-chips/contract/roulette.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -2122,7 +1593,7 @@
     {
       "id": "examples/examples/silent-auction/contract/silent-auction.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "linkable",
@@ -2219,7 +1690,7 @@
     {
       "id": "examples/examples/token-transfers/contract/token-transfers.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -2436,7 +1907,7 @@
     {
       "id": "examples/examples/zk-loan/contract/zk-loan.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -2589,13 +2060,13 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/caller/Caller.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": []
     },
     {
       "id": "examples/experimental/q2-ledger9/contracts/caller/Proxy.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -2612,7 +2083,7 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/eth-addr-secp/prove-eth-addr-secp.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -2639,7 +2110,7 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/events/Events.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -2746,7 +2217,7 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/fungible-token/FungibleToken.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -2893,7 +2364,7 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/no-witness-dex/DEX.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "branch",
@@ -3030,7 +2501,7 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/no-witness-dex/FungibleToken.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -3189,7 +2660,7 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/uniswap/DEX.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -3296,7 +2767,7 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/uniswap/MyToken.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -3433,7 +2904,7 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/uniswap/USDC.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -3510,7 +2981,7 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/usdcx/bridged-usdc-mint.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -3577,11 +3048,540 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/verify-sequential-secp/verify-sequential-secp.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": []
+    },
+    {
+      "id": "zoo/ballot-fixed.compact",
+      "status": "complete",
+      "note": "compact 0.31.1",
+      "findings": [
+        {
+          "rule": "linkable",
+          "severity": "low",
+          "native": "low",
+          "line": 28,
+          "circuit": "register",
+          "message": "voterKey() is hidden, but leaves the same tag every time. `voters` insert receives persistentHash(… voterKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag. The same tag appears in `register`, `vote`, so those transactions can be tied to one person.",
+          "quantity": null,
+          "privacy": true
+        },
+        {
+          "rule": "linkable",
+          "severity": "low",
+          "native": "low",
+          "line": 33,
+          "circuit": "vote",
+          "message": "voterKey() is hidden, but leaves the same tag every time. `voters` member receives persistentHash(… voterKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag. The same tag appears in `register`, `vote`, so those transactions can be tied to one person.",
+          "quantity": null,
+          "privacy": true
+        }
+      ]
+    },
+    {
+      "id": "zoo/ballot-leaky.compact",
+      "status": "complete",
+      "note": "compact 0.31.1",
+      "findings": [
+        {
+          "rule": "linkable",
+          "severity": "low",
+          "native": "low",
+          "line": 27,
+          "circuit": "register",
+          "message": "voterKey() is hidden, but leaves the same tag every time. `voters` insert receives persistentHash(… voterKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag. The same tag appears in `register`, `vote`, so those transactions can be tied to one person.",
+          "quantity": null,
+          "privacy": true
+        },
+        {
+          "rule": "linkable",
+          "severity": "low",
+          "native": "low",
+          "line": 32,
+          "circuit": "vote",
+          "message": "voterKey() is hidden, but leaves the same tag every time. `voters` member receives persistentHash(… voterKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag. The same tag appears in `register`, `vote`, so those transactions can be tied to one person.",
+          "quantity": null,
+          "privacy": true
+        },
+        {
+          "rule": "guessable-hash",
+          "severity": "critical",
+          "native": "critical",
+          "line": 36,
+          "circuit": "vote",
+          "message": "choice() is hidden behind a persistentHash anyone can reverse. `ballots` receives persistentHash(… choice() …), but the only unknown input is choice() (Uint<8>), about 2 bits. Anyone reading the chain can try every value (at most 4 tries) and recover it.",
+          "quantity": "2 bits",
+          "privacy": true
+        }
+      ]
+    },
+    {
+      "id": "zoo/board-fixed.compact",
+      "status": "complete",
+      "note": "compact 0.31.1",
+      "findings": [
+        {
+          "rule": "published",
+          "severity": "info",
+          "native": "info",
+          "line": 26,
+          "circuit": "join",
+          "message": "argument `leaf` is published in the clear. `members` insert receives argument `leaf` (Bytes<32>, 256 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "256 bits",
+          "privacy": true
+        },
+        {
+          "rule": "published",
+          "severity": "info",
+          "native": "info",
+          "line": 38,
+          "circuit": "post",
+          "message": "argument `text` is published in the clear. `posts` insert receives argument `text` (Bytes<32>, 256 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "256 bits",
+          "privacy": true
+        }
+      ]
+    },
+    {
+      "id": "zoo/board-leaky.compact",
+      "status": "complete",
+      "note": "compact 0.31.1",
+      "findings": [
+        {
+          "rule": "linkable",
+          "severity": "low",
+          "native": "low",
+          "line": 25,
+          "circuit": "join",
+          "message": "memberKey() is hidden, but leaves the same tag every time. `members` insert receives persistentHash(… memberKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag. The same tag appears in `join`, `post`, so those transactions can be tied to one person.",
+          "quantity": null,
+          "privacy": true
+        },
+        {
+          "rule": "linkable",
+          "severity": "low",
+          "native": "low",
+          "line": 30,
+          "circuit": "post",
+          "message": "memberKey() is hidden, but leaves the same tag every time. `members` member receives persistentHash(… memberKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag. The same tag appears in `join`, `post`, so those transactions can be tied to one person.",
+          "quantity": null,
+          "privacy": true
+        },
+        {
+          "rule": "published",
+          "severity": "info",
+          "native": "info",
+          "line": 32,
+          "circuit": "post",
+          "message": "argument `text` is published in the clear. `posts` insert receives argument `text` (Bytes<32>, 256 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "256 bits",
+          "privacy": true
+        },
+        {
+          "rule": "attributable",
+          "severity": "medium",
+          "native": "medium",
+          "line": 33,
+          "circuit": "post",
+          "message": "every `post` stores the same tag derived from memberKey(). `authors` insert stores persistentHash(… memberKey() …) as data on each call. The value is the same every time for the same holder, so all of one holder's `post` actions line up, and identifying one identifies all of them.",
+          "quantity": null,
+          "privacy": true
+        }
+      ]
+    },
+    {
+      "id": "zoo/club-fixed.compact",
+      "status": "complete",
+      "note": "compact 0.31.1",
+      "findings": [
+        {
+          "rule": "published",
+          "severity": "info",
+          "native": "info",
+          "line": 26,
+          "circuit": "join",
+          "message": "argument `leaf` is published in the clear. `members` insert receives argument `leaf` (Bytes<32>, 256 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "256 bits",
+          "privacy": true
+        },
+        {
+          "rule": "linkable",
+          "severity": "info",
+          "native": "info",
+          "line": 37,
+          "circuit": "claim",
+          "message": "memberKey() is hidden, but leaves the same tag every time. `spent` member receives persistentHash(… memberKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag.",
+          "quantity": null,
+          "privacy": true
+        }
+      ]
+    },
+    {
+      "id": "zoo/club-leaky.compact",
+      "status": "complete",
+      "note": "compact 0.31.1",
+      "findings": [
+        {
+          "rule": "published",
+          "severity": "info",
+          "native": "info",
+          "line": 24,
+          "circuit": "join",
+          "message": "argument `leaf` is published in the clear. `members` insert receives argument `leaf` (Bytes<32>, 256 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "256 bits",
+          "privacy": true
+        },
+        {
+          "rule": "linkable",
+          "severity": "medium",
+          "native": "medium",
+          "line": 28,
+          "circuit": "claim",
+          "message": "which member made each `claim` call shows on chain. `claim` looks up persistentHash(… memberKey() …) in `members`, and the key of a lookup is part of the public transcript. The tag is the same on every call and equals the caller's registered entry, so each call is tied to that member, and all of one member's calls line up. Proving membership this way is not anonymous.",
+          "quantity": null,
+          "privacy": true
+        }
+      ]
+    },
+    {
+      "id": "zoo/deposit-fixed.compact",
+      "status": "complete",
+      "note": "compact 0.31.1",
+      "findings": [
+        {
+          "rule": "linkable",
+          "severity": "info",
+          "native": "info",
+          "line": 34,
+          "circuit": "bid",
+          "message": "bidderKey() is hidden, but leaves the same tag every time. `bids` member receives persistentHash(… bidderKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag.",
+          "quantity": null,
+          "privacy": true
+        },
+        {
+          "rule": "published",
+          "severity": "info",
+          "native": "info",
+          "line": 22,
+          "circuit": "constructor",
+          "message": "argument `maxBid` is published in the clear. `ceiling` write receives argument `maxBid` (Uint<64>, 64 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "64 bits",
+          "privacy": true
+        }
+      ]
+    },
+    {
+      "id": "zoo/deposit-leaky.compact",
+      "status": "complete",
+      "note": "compact 0.31.1",
+      "findings": [
+        {
+          "rule": "linkable",
+          "severity": "info",
+          "native": "info",
+          "line": 28,
+          "circuit": "bid",
+          "message": "bidderKey() is hidden, but leaves the same tag every time. `bids` member receives persistentHash(… bidderKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag.",
+          "quantity": null,
+          "privacy": true
+        },
+        {
+          "rule": "published",
+          "severity": "medium",
+          "native": "medium",
+          "line": 29,
+          "circuit": "bid",
+          "message": "bidAmount(), a private value, becomes a public token amount. `kernel.incUnshieldedInputs` moves or mints tokens in the clear, and bidAmount() (Uint<64>) from private state is part of it. Unshielded amounts are public, so the value is on chain once this runs, while elsewhere this contract keeps it behind a hash or commitment.",
+          "quantity": "40 bits",
+          "privacy": true
+        }
+      ]
+    },
+    {
+      "id": "zoo/faucet-fixed.compact",
+      "status": "complete",
+      "note": "compact 0.31.1",
+      "findings": []
+    },
+    {
+      "id": "zoo/faucet-leaky.compact",
+      "status": "complete",
+      "note": "compact 0.31.1",
+      "findings": [
+        {
+          "rule": "shielded-coin",
+          "severity": "medium",
+          "native": "medium",
+          "line": 27,
+          "circuit": "claim",
+          "message": "who receives this shielded coin can be confirmed: its nonce is public. The coin commitment in this transaction is a hash of the coin's nonce, color, value and recipient. The nonce comes from public data only (ledger state, a counter or a constant), so anyone can recompute it. Then ownPublicKey().bytes, the recipient, can be tested against known wallet keys, one hash per candidate. The shielded output hides less than it appears to.",
+          "quantity": null,
+          "privacy": true
+        }
+      ]
+    },
+    {
+      "id": "zoo/keyring-fixed.compact",
+      "status": "complete",
+      "note": "compact 0.31.1",
+      "findings": [
+        {
+          "rule": "linkable",
+          "severity": "info",
+          "native": "info",
+          "line": 27,
+          "circuit": "register",
+          "message": "seed() is hidden, but leaves the same tag every time. `accounts` insert receives persistentHash(… seed() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag.",
+          "quantity": null,
+          "privacy": true
+        },
+        {
+          "rule": "linkable",
+          "severity": "info",
+          "native": "info",
+          "line": 27,
+          "circuit": "register",
+          "message": "seed() is hidden, but leaves the same tag every time. `accounts` insert receives persistentHash(… seed() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag.",
+          "quantity": null,
+          "privacy": true
+        }
+      ]
+    },
+    {
+      "id": "zoo/keyring-leaky.compact",
+      "status": "complete",
+      "note": "compact 0.31.1",
+      "findings": [
+        {
+          "rule": "linkable",
+          "severity": "info",
+          "native": "info",
+          "line": 24,
+          "circuit": "register",
+          "message": "seed() is hidden, but leaves the same tag every time. `accounts` insert receives persistentHash(… seed() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag.",
+          "quantity": null,
+          "privacy": true
+        },
+        {
+          "rule": "derivable-secret",
+          "severity": "critical",
+          "native": "critical",
+          "line": 24,
+          "circuit": "register",
+          "message": "the private key of this public key is on the ledger. `accounts` insert receives ecMulGenerator(k), a public key whose private key is k. Here k is computed only from a value this contract also publishes (a hash of seed()), with nothing secret mixed in, so anyone who reads the ledger can compute k: decrypt what is encrypted to this key, or sign as it.",
+          "quantity": null,
+          "privacy": true
+        }
+      ]
+    },
+    {
+      "id": "zoo/payband-fixed.compact",
+      "status": "complete",
+      "note": "compact 0.31.1",
+      "findings": [
+        {
+          "rule": "published",
+          "severity": "info",
+          "native": "info",
+          "line": 33,
+          "circuit": "file",
+          "message": "argument `employee` is published in the clear. `records` insert receives argument `employee` (Uint<32>, 32 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "32 bits",
+          "privacy": true
+        },
+        {
+          "rule": "published",
+          "severity": "info",
+          "native": "info",
+          "line": 22,
+          "circuit": "constructor",
+          "message": "argument `owner` is published in the clear. `employer` write receives argument `owner` (Bytes<32>, 256 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "256 bits",
+          "privacy": true
+        }
+      ]
+    },
+    {
+      "id": "zoo/payband-leaky.compact",
+      "status": "complete",
+      "note": "compact 0.31.1",
+      "findings": [
+        {
+          "rule": "published",
+          "severity": "info",
+          "native": "info",
+          "line": 36,
+          "circuit": "file",
+          "message": "argument `employee` is published in the clear. `records` insert receives argument `employee` (Uint<32>, 32 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "32 bits",
+          "privacy": true
+        },
+        {
+          "rule": "guessable-hash",
+          "severity": "critical",
+          "native": "critical",
+          "line": 36,
+          "circuit": "file",
+          "message": "salary() is hidden behind a persistentHash anyone can reverse. `records` receives persistentHash(… salary() …), but the only unknown input is salary() (Uint<32>), about 32 bits. Anyone reading the chain can try every value (at most 2^32 tries) and recover it.",
+          "quantity": "32 bits",
+          "privacy": true
+        },
+        {
+          "rule": "published",
+          "severity": "info",
+          "native": "info",
+          "line": 21,
+          "circuit": "constructor",
+          "message": "argument `owner` is published in the clear. `employer` write receives argument `owner` (Bytes<32>, 256 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "256 bits",
+          "privacy": true
+        }
+      ]
+    },
+    {
+      "id": "zoo/raffle-fixed.compact",
+      "status": "complete",
+      "note": "compact 0.31.1",
+      "findings": [
+        {
+          "rule": "published",
+          "severity": "info",
+          "native": "info",
+          "line": 34,
+          "circuit": "reveal",
+          "message": "argument `n` is published in the clear. `drawn` write receives argument `n` (Uint<16>, 16 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "16 bits",
+          "privacy": true
+        }
+      ]
+    },
+    {
+      "id": "zoo/raffle-leaky.compact",
+      "status": "complete",
+      "note": "compact 0.31.1",
+      "findings": [
+        {
+          "rule": "published",
+          "severity": "info",
+          "native": "info",
+          "line": 34,
+          "circuit": "reveal",
+          "message": "argument `n` is published in the clear. `drawn` write receives argument `n` (Uint<16>, 16 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "16 bits",
+          "privacy": true
+        },
+        {
+          "rule": "guessable-hash",
+          "severity": "critical",
+          "native": "critical",
+          "line": 27,
+          "circuit": "constructor",
+          "message": "winningNumber() is hidden behind a persistentHash anyone can reverse. `sealedDraw` receives persistentHash(… winningNumber() …), but the only unknown input is winningNumber() (Uint<16>), about 14 bits. Anyone reading the chain can try every value (at most 10,000 tries) and recover it.",
+          "quantity": "14 bits",
+          "privacy": true
+        }
+      ]
+    },
+    {
+      "id": "zoo/reserve-fixed.compact",
+      "status": "complete",
+      "note": "compact 0.31.1",
+      "findings": [
+        {
+          "rule": "linkable",
+          "severity": "info",
+          "native": "info",
+          "line": 33,
+          "circuit": "bid",
+          "message": "bidderKey() is hidden, but leaves the same tag every time. `bids` member receives persistentHash(… bidderKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag.",
+          "quantity": null,
+          "privacy": true
+        },
+        {
+          "rule": "published",
+          "severity": "info",
+          "native": "info",
+          "line": 21,
+          "circuit": "constructor",
+          "message": "argument `r` is published in the clear. `reserve` write receives argument `r` (Uint<64>, 64 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "64 bits",
+          "privacy": true
+        }
+      ]
+    },
+    {
+      "id": "zoo/reserve-leaky.compact",
+      "status": "complete",
+      "note": "compact 0.31.1",
+      "findings": [
+        {
+          "rule": "linkable",
+          "severity": "info",
+          "native": "info",
+          "line": 35,
+          "circuit": "bid",
+          "message": "bidderKey() is hidden, but leaves the same tag every time. `bids` member receives persistentHash(… bidderKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag.",
+          "quantity": null,
+          "privacy": true
+        },
+        {
+          "rule": "branch",
+          "severity": "medium",
+          "native": "medium",
+          "line": 37,
+          "circuit": "bid",
+          "message": "whether `qualified` is touched depends on amount(). This insert on `qualified` only happens on one side of a condition involving amount(). The public transcript shows which side ran, so observers learn the condition's outcome.",
+          "quantity": "1 bits",
+          "privacy": true
+        },
+        {
+          "rule": "published",
+          "severity": "info",
+          "native": "info",
+          "line": 24,
+          "circuit": "constructor",
+          "message": "argument `r` is published in the clear. `reserve` write receives argument `r` (Uint<64>, 64 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "64 bits",
+          "privacy": true
+        }
+      ]
+    },
+    {
+      "id": "zoo/vault-fixed.compact",
+      "status": "complete",
+      "note": "compact 0.31.1",
+      "findings": [
+        {
+          "rule": "linkable",
+          "severity": "info",
+          "native": "info",
+          "line": 23,
+          "circuit": "claim",
+          "message": "secretKey() is hidden, but leaves the same tag every time. `owner` write receives persistentHash(… secretKey() …). It cannot be reversed, but the same input always gives the same value, so every call that publishes it can be linked to the same holder. It has a domain separator but no contract address, so if the user keeps the same secret for other deployments of this contract, those publish the same tag.",
+          "quantity": null,
+          "privacy": true
+        }
+      ]
+    },
+    {
+      "id": "zoo/vault-leaky.compact",
+      "status": "complete",
+      "note": "compact 0.31.1",
+      "findings": [
+        {
+          "rule": "secret-published",
+          "severity": "critical",
+          "native": "critical",
+          "line": 19,
+          "circuit": "claim",
+          "message": "secretKey() looks like a secret key, and it is published. `owner` write receives secretKey() (Bytes<32>) in a form anyone can read back. Anyone who sees this transaction can act as its owner.",
+          "quantity": "256 bits",
+          "privacy": true
+        }
+      ]
     }
   ],
-  "seconds": 621,
+  "seconds": 717,
   "corpus": {
     "sets": [
       "zoo",

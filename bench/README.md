@@ -8,7 +8,7 @@ Written by Tell's author. That is a conflict of interest, so everything needed t
 
 | Tool | Version run | Source | How it was run |
 |---|---|---|---|
-| [Tell](https://github.com/RohanGlitched/tell) | 0.1.0 at this commit | this repository | `npx tsx engine/src/cli.ts <file> --json --no-policy`, and with `--policy bench/policies/tell.json` (runs the Compact compiler its pragma asks for) |
+| [Tell](https://github.com/RohanGlitched/tell) | 1.2.0 at this commit (last run `477d4b3`) | this repository | `npx tsx engine/src/cli.ts <file> --json --no-policy`, and with `--policy bench/policies/tell.json` (runs the Compact compiler its pragma asks for) |
 | [Nightshade](https://github.com/DicksonWu654/nightshade) | 0.1.1 | release tarball `nightshade-compact-0.1.1.tgz` (sha256 `fee7af6c…a3d6`) | three configurations, below |
 | [compact-guard](https://github.com/KAMEVETRICS/compact-guard) | 0.1.0, commit `152b05d` (Oct 19, 2026) | source build (no releases) | `compact-guard --format json --fail-on none <file>`, all eight rules |
 | [compact-lint](https://github.com/wbaxterh/compact-lint) | 0.1.0, commit `812a6cc` (Oct 1, 2026) | source (no dependencies) | `compact-lint --json <file>` |
@@ -29,7 +29,7 @@ The OpenZeppelin SDK cannot be built from source today: its `tree-sitter-compact
 
 | Set | Files | Ground truth |
 |---|---|---|
-| Tell's leak zoo (`zoo/contracts`) | 10 leaky, 10 fixed | each leaky contract has one leak, carried out by an attack test in `zoo/test/` (`attacks`, `deploy-tokens`, `linking`); the fixes have none (`truth.json`) |
+| Tell's leak zoo (`zoo/contracts`, the pairs listed in `truth.json`) | 10 leaky, 10 fixed | each leaky contract has one leak, carried out by an attack test in `zoo/test/` (`attacks`, `deploy-tokens`, `linking`); the fixes have none (`truth.json`) |
 | Bench cases (`bench/cases`) | 15 leaky, 13 safe, 1 non-privacy bug, 1 not-public value | written for this benchmark; truth, class, circuit and line in each file's header. All compile under Compact 0.31.1. L09 was relabelled `not-public` on Nov 7 (a circuit's result is not on chain) |
 | Midnight's examples ([midnightntwrk/midnight-examples](https://github.com/midnightntwrk/midnight-examples) at `377495c`) | 29 contracts in `examples/` and `experimental/q2-ledger9` | no planted truth: every medium-or-worse finding from every tool is labelled by hand in `labels/examples.md` |
 
@@ -47,11 +47,11 @@ The bench cases target what a privacy scanner has to get right: a small-domain h
 
 ## Reproduce
 
-Linux x86-64 or WSL, Node 22 or 24, git, curl, python3, and the Compact toolchain (`compact` devtools) with compilers 0.31.1 and 0.36.0 for Tell.
+Linux x86-64 or WSL, Node 22 or 24, git, curl, python3, and the Compact toolchain (`compact` devtools) with compilers 0.31.1, 0.36.0 and 0.36.1 for Tell.
 
 ```bash
 npm ci                                   # Tell's own dependencies
-compact update 0.31.1 && compact update 0.36.0
+compact update 0.31.1 && compact update 0.36.0 && compact update 0.36.1
 bash bench/install.sh                    # pinned tools into bench/.tools, examples into bench/.corpus
 node bench/run.mjs                       # every tool on every file -> bench/results/<tool>.json
 node bench/score.mjs                     # -> bench/results/scores.md and scores.json

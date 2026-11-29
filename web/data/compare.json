@@ -1,9 +1,9 @@
 {
   "source": "bench/RESULTS.md",
   "generatedFrom": "bench/results/scores.json",
-  "runAt": "2026-11-07",
-  "engine": "Wave 3 engine (d62e618)",
-  "engineNote": "Tell's row comes from the Wave 3 engine (commit d62e618). The first run, on the Wave 2 engine (d3a9104), is kept under History in bench/RESULTS.md.",
+  "runAt": "2026-11-29",
+  "engine": "v1.2.0 engine (477d4b3)",
+  "engineNote": "Tell's row comes from the v1.2.0 engine (commit 477d4b3). The November 7 run on the Wave 3 engine (d62e618) gave the same scores; the first run, on the Wave 2 engine (d3a9104), is kept under History in bench/RESULTS.md.",
   "alsoRun": "Tell also ran on Nightshade’s published regression corpus: 465 contracts, 443 analysed, 0 crashes (bench/RESULTS.md).",
   "caveat": "Tell's author wrote this benchmark, the leak zoo is Tell's own development set, and the 30 cases were written knowing what Tell looks for; three of Tell's gains since the first run (L11, L12, L16) come from rules added after that run showed the misses. Read the labelled numbers as 'does each tool handle these patterns', not as a population accuracy. Most of the other tools also check things this benchmark does not measure.",
   "corpus": "79 Compact files: Tell’s leak zoo (20: 10 leaky, 10 fixed), 30 cases written for the benchmark (15 leaky, 13 safe, 1 non-privacy bug, 1 value that is never public), 29 contracts from Midnight’s official examples",
@@ -11,7 +11,7 @@
     {
       "id": "tell",
       "name": "Tell",
-      "version": "0.1.0 (d62e618)",
+      "version": "1.2.0 (477d4b3)",
       "leaks": 25,
       "found": 23,
       "falseAlarms": 1,
@@ -24,7 +24,7 @@
     {
       "id": "tell-policy",
       "name": "Tell, with a one-line tell.json",
-      "version": "0.1.0 (d62e618)",
+      "version": "1.2.0 (477d4b3)",
       "leaks": 25,
       "found": 23,
       "falseAlarms": 0,

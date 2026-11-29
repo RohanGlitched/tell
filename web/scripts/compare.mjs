@@ -52,7 +52,7 @@ fs.writeFileSync(
       runAt: stat.mtime.toISOString().slice(0, 10),
       // which Tell engine produced the numbers: the commit in the Tell row's version
       engine: `${process.env.TELL_BENCH_ENGINE ?? 'Wave 3 engine'} (${commit})`,
-      engineNote: `Tell's row comes from the ${process.env.TELL_BENCH_ENGINE ?? 'Wave 3 engine'} (commit ${commit}). The first run, on the Wave 2 engine (d3a9104), is kept under History in bench/RESULTS.md.`,
+      engineNote: `Tell's row comes from the ${process.env.TELL_BENCH_ENGINE ?? 'Wave 3 engine'} (commit ${commit}). The November 7 run on the Wave 3 engine (d62e618) gave the same scores; the first run, on the Wave 2 engine (d3a9104), is kept under History in bench/RESULTS.md.`,
       alsoRun: 'Tell also ran on Nightshade’s published regression corpus: 465 contracts, 443 analysed, 0 crashes (bench/RESULTS.md).',
       caveat:
         "Tell's author wrote this benchmark, the leak zoo is Tell's own development set, and the 30 cases were written knowing what Tell looks for; three of Tell's gains since the first run (L11, L12, L16) come from rules added after that run showed the misses. Read the labelled numbers as 'does each tool handle these patterns', not as a population accuracy. Most of the other tools also check things this benchmark does not measure.",

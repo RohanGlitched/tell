@@ -37,9 +37,13 @@ const sets = (opt('--sets') ?? 'zoo,cases,examples').split(',');
 function corpus() {
   const out = [];
   const add = (set, abs, id) => out.push({ set, abs, id });
-  if (sets.includes('zoo'))
-    for (const f of fs.readdirSync(path.join(ROOT, 'zoo/contracts')).filter((f) => f.endsWith('.compact')).sort())
+  if (sets.includes('zoo')) {
+    // only the zoo pairs with ground truth in truth.json: pairs added to the zoo later are not in
+    // the benchmark until every tool has been run on them (their attack tests cover them instead)
+    const truth = JSON.parse(fs.readFileSync(path.join(BENCH, 'truth.json'), 'utf8')).zoo;
+    for (const f of fs.readdirSync(path.join(ROOT, 'zoo/contracts')).filter((f) => f.endsWith('.compact') && truth[`zoo/${f}`]).sort())
       add('zoo', path.join(ROOT, 'zoo/contracts', f), `zoo/${f}`);
+  }
   if (sets.includes('cases'))
     for (const f of fs.readdirSync(path.join(BENCH, 'cases')).filter((f) => f.endsWith('.compact')).sort())
       add('cases', path.join(BENCH, 'cases', f), `cases/${f}`);

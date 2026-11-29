@@ -1,6 +1,6 @@
 {
   "tell": {
-    "version": "0.1.0 (d62e618)",
+    "version": "1.2.0 (477d4b3)",
     "configuration": "inference only, no policy file",
     "labelled": {
       "medium": {
@@ -147,7 +147,7 @@
     }
   },
   "tell-policy": {
-    "version": "0.1.0 (d62e618)",
+    "version": "1.2.0 (477d4b3)",
     "configuration": "with the declared-intent policy bench/policies/tell.json",
     "labelled": {
       "medium": {
@@ -222,26 +222,6 @@
       }
     },
     "matrix": {
-      "zoo/ballot-fixed.compact": "clean",
-      "zoo/ballot-leaky.compact": "TP critical",
-      "zoo/board-fixed.compact": "clean",
-      "zoo/board-leaky.compact": "TP medium",
-      "zoo/club-fixed.compact": "clean",
-      "zoo/club-leaky.compact": "TP medium",
-      "zoo/deposit-fixed.compact": "clean",
-      "zoo/deposit-leaky.compact": "TP medium",
-      "zoo/faucet-fixed.compact": "clean",
-      "zoo/faucet-leaky.compact": "TP medium",
-      "zoo/keyring-fixed.compact": "clean",
-      "zoo/keyring-leaky.compact": "TP critical",
-      "zoo/payband-fixed.compact": "clean",
-      "zoo/payband-leaky.compact": "TP critical",
-      "zoo/raffle-fixed.compact": "clean",
-      "zoo/raffle-leaky.compact": "TP critical",
-      "zoo/reserve-fixed.compact": "clean",
-      "zoo/reserve-leaky.compact": "TP medium",
-      "zoo/vault-fixed.compact": "clean",
-      "zoo/vault-leaky.compact": "TP critical",
       "cases/L01-assert-bound-hash.compact": "TP critical",
       "cases/L02-type-width-hash.compact": "TP critical",
       "cases/L03-hash-public-arg.compact": "TP critical",
@@ -272,6 +252,26 @@
       "cases/S11-constructor-hash.compact": "clean",
       "cases/S12-public-fact.compact": "clean",
       "cases/S13-separate-key-domain.compact": "clean",
+      "zoo/ballot-fixed.compact": "clean",
+      "zoo/ballot-leaky.compact": "TP critical",
+      "zoo/board-fixed.compact": "clean",
+      "zoo/board-leaky.compact": "TP medium",
+      "zoo/club-fixed.compact": "clean",
+      "zoo/club-leaky.compact": "TP medium",
+      "zoo/deposit-fixed.compact": "clean",
+      "zoo/deposit-leaky.compact": "TP medium",
+      "zoo/faucet-fixed.compact": "clean",
+      "zoo/faucet-leaky.compact": "TP medium",
+      "zoo/keyring-fixed.compact": "clean",
+      "zoo/keyring-leaky.compact": "TP critical",
+      "zoo/payband-fixed.compact": "clean",
+      "zoo/payband-leaky.compact": "TP critical",
+      "zoo/raffle-fixed.compact": "clean",
+      "zoo/raffle-leaky.compact": "TP critical",
+      "zoo/reserve-fixed.compact": "clean",
+      "zoo/reserve-leaky.compact": "TP medium",
+      "zoo/vault-fixed.compact": "clean",
+      "zoo/vault-leaky.compact": "TP critical",
       "examples/experimental/q2-ledger9/contracts/axelar-gateway/AxelarGateway.compact": "[error]",
       "examples/experimental/q2-ledger9/contracts/recover-secp/recover-secp.compact": "[error]",
       "examples/experimental/q2-ledger9/contracts/self-recursion/SelfRecursion.compact": "[error]"

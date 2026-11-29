@@ -1,6 +1,8 @@
 # Results: Compact privacy benchmark
 
-**Current run: November 7, 2026, Tell `d62e618`** (the engine after the work in [GAPS-FOR-TELL.md](GAPS-FOR-TELL.md)). The other tools are the same versions as in the first run; they were re-run on the zoo set because it gained five pairs. The first run (Tell `d3a9104`, earlier the same day) is kept unchanged under [History](#history-first-run-tell-d3a9104) at the end, with its raw results in [`results/history/`](results/history).
+**Current run: November 29, 2026, Tell 1.2.0 at `477d4b3`** (the v1.2.0 engine: salt-witness reuse in fixes, bounds from `<=`, `>=` and negations, a branch filed under a public id rated medium, `exclude` in `tell.json`). Tell and Tell + policy were re-run on the same 79 files; **every score below is unchanged from the November 7 run** (Tell `d62e618`, the engine after the work in [GAPS-FOR-TELL.md](GAPS-FOR-TELL.md)): the same 303 findings on the same lines, rules and severities. What did change is in the wording and the numbers inside findings: argument widths now follow `<=` bounds (battleship's shots, asserted `x > 0 && x <= 20`, are 5 bits, not 8), guessable-hash findings say "at most N tries", and the Ledger 9 examples now compile with Compact 0.36.1. The other tools were not re-run (same versions as the first run; nothing about them changed). The November 7 raw results are in [`results/history/`](results/history) (`tell-d62e618.json`, `tell-policy-d62e618.json`, `scores-d62e618.md`); the first run (Tell `d3a9104`, earlier on November 7) is kept unchanged under [History](#history-first-run-tell-d3a9104) at the end.
+
+The zoo set is still the 20 contracts with ground truth in [`truth.json`](truth.json). The leak zoo has grown since (the card room and inspection pairs, v1.2.0) but those pairs are not in the benchmark until every tool has been run on them; `run.mjs` now scans only zoo files that have ground truth. Their attack tests are in `zoo/test/industry.test.ts`.
 
 Eight configurations of five tools on 79 Compact files: Tell's leak zoo (20), 30 cases written for this benchmark, and 29 contracts from Midnight's official examples. How the corpus, the ground truth and the scoring work is in [README.md](README.md); every number below comes from `node bench/score.mjs` over the files in [`results/`](results), and the per-file matrix is in [`results/scores.md`](results/scores.md). Tell was also run on Nightshade's own published regression corpus, [below](#tell-on-nightshades-published-corpus).
 
@@ -12,7 +14,7 @@ Eight configurations of five tools on 79 Compact files: Tell's leak zoo (20), 30
 - **Corpus.** The zoo set now has 10 leaky and 10 fixed contracts (deposit, faucet and raffle from Wave 3; keyring and club from this pass, each with an attack test). Labelled set: 25 planted leaks, 23 safe files, 1 non-privacy bug (N01), 1 not-public value (L09).
 - **Tell.** Constructor analysis, token rules and Ledger 9 (Wave 3 engine), then: `derivable-secret` (a published hash used as a private key), membership shown by a `Set.member` lookup, cross-contract tags, returned values capped at low, branch findings that state their caller assumption, a declared-intent policy file, and precision fixes. A second configuration, `tell-policy`, adds `bench/policies/tell.json` (one line: S07's `enroll` runs once per device), written after the first run showed S07 as a false alarm.
 
-Tools and versions: Tell 0.1.0 at `d62e618`, plain and with the policy file; everything else as in the first run (Nightshade 0.1.1 three ways, compact-guard `152b05d`, compact-lint `812a6cc`, OpenZeppelin `compact-scanner` v0.0.3; table under History). midnight-expert's `/audit-compact` is still not run: it needs a paid model.
+Tools and versions: Tell 1.2.0 at `477d4b3` (November 29; `d62e618` on November 7, same scores), plain and with the policy file; everything else as in the first run (Nightshade 0.1.1 three ways, compact-guard `152b05d`, compact-lint `812a6cc`, OpenZeppelin `compact-scanner` v0.0.3; table under History). midnight-expert's `/audit-compact` is still not run: it needs a paid model.
 
 ## Labelled set: 25 planted leaks, 25 files without one
 
@@ -53,6 +55,7 @@ The first run had 21 planted leaks; without L09 (relabelled), 20 remain in both 
 | Tell `d3a9104` (first run) | 15 / 20 | 18 / 20 | 1 (S07) | 2 (S07, S05) |
 | Tell `d62e618` | **18 / 20** | **20 / 20** | 1 (S07) | 1 (S07) |
 | Tell `d62e618` + policy file | 18 / 20 | 20 / 20 | 0 | 0 |
+| Tell `477d4b3` (v1.2.0), with and without the policy file | same as `d62e618` | same | same | same |
 
 Per case, where something changed:
 
@@ -108,11 +111,13 @@ Three distinct real privacy findings at medium or above:
 
 Tell's one false alarm at medium is unchanged (roulette `claimWinnings`, a branch inside `sendShielded` whose outcome is already public). Tell's all-severity count rose from 157 to 222: constructors are now analysed (deploy-time arguments published on purpose, at info), Ledger 9 contracts publish more operands, and a value returned to the DApp is no longer "known", so a few branches on arguments now show at info. The shielded-chips `mint` result (the coin's nonce, which the first run flagged as "worth a second look") is no longer reported: the result goes to the DApp, not the chain.
 
-Coverage is as in the first run: Compact 0.36.0 rejects three experimental contracts (AxelarGateway, recover-secp, SelfRecursion), and Tell only analyses what the compiler accepts.
+Coverage is as in the first run: Compact 0.36.0 and 0.36.1 reject three experimental contracts (AxelarGateway, recover-secp, SelfRecursion), and Tell only analyses what the compiler accepts.
 
-Run time, one file at a time on a shared WSL machine: Tell 675 s for the 79 files (it compiles each with the Compact compiler); the other tools as in the first run (Nightshade 71–116 s for 69 files, compact-guard 13 s, compact-lint 3 s, OpenZeppelin 1 s).
+Run time, one file at a time on a shared WSL machine: Tell 675 s for the 79 files on November 7 and 729 s on November 29 (with other jobs running; it compiles each with the Compact compiler); the other tools as in the first run (Nightshade 71–116 s for 69 files, compact-guard 13 s, compact-lint 3 s, OpenZeppelin 1 s).
 
 ## Tell on Nightshade's published corpus
+
+*Run on November 7, 2026 with Tell `d62e618`; not re-run for v1.2.0 (a full pass takes about an hour). The v1.2.0 rule changes did not change any score in the labelled set above.*
 
 The benchmark above was written by Tell's author. To counter that, Tell was run on contracts its author did not write: Nightshade's published regression corpus (`tests/corpus` at `9ef4aea`, drafts excluded). Nightshade's 300-root evaluation set would be the better test, but its documentation says it is "private and unavailable for reproduction". Every finding at medium or above is labelled by hand in [labels/nightshade-corpus.md](labels/nightshade-corpus.md).
 
@@ -134,7 +139,7 @@ The three false alarms are one name rule (a constructor argument called `secretC
 - **The same tag on every action, and a lookup that names the member** (L07, L11, zoo board, club): only Tell.
 - **Constructors, token amounts and coin nonces** (L12, zoo raffle, deposit, faucet): Tell at medium or worse; Nightshade's policy run catches L12 and raffle.
 - **Numbers.** 16 of Tell's 23 detections at medium or worse state how much leaks, in bits.
-- **Shown, not only reported.** Ten zoo leaks are carried out by attack tests that read the secret back from public data, and the fixes stop them (`npm test -w zoo`: 28 tests pass).
+- **Shown, not only reported.** Ten zoo leaks are carried out by attack tests that read the secret back from public data, and the fixes stop them (`npm test -w zoo`: 35 tests pass, including the newer pairs outside the benchmark).
 - **Few findings to read on real code.** On the examples Tell gives 4 findings at medium or above, 3 of them real.
 
 ## Where the others do better
@@ -147,7 +152,7 @@ The three false alarms are one name rule (a constructor argument called `secretC
 ## Reproduce
 
 ```bash
-npm ci && compact update 0.31.1 && compact update 0.36.0
+npm ci && compact update 0.31.1 && compact update 0.36.0 && compact update 0.36.1
 bash bench/install.sh
 node bench/run.mjs                 # all tools; --tools tell,tell-policy for Tell only
 node bench/score.mjs

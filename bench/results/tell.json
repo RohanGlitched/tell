@@ -1,6 +1,6 @@
 {
   "tool": "tell",
-  "version": "0.1.0 (d62e618)",
+  "version": "1.2.0 (477d4b3)",
   "repo": "https://github.com/RohanGlitched/tell",
   "configuration": "inference only, no policy file",
   "command": "npx tsx engine/src/cli.ts <file> --json --no-policy",
@@ -26,7 +26,7 @@
           "native": "critical",
           "line": 22,
           "circuit": "rate",
-          "message": "rating() is hidden behind a persistentHash anyone can reverse. `ratings` receives persistentHash(… rating() …), but the only unknown input is rating() (Uint<64>), about 4 bits. Anyone reading the chain can try every value (at most 16 tries) and recover it.",
+          "message": "rating() is hidden behind a persistentHash anyone can reverse. `ratings` receives persistentHash(… rating() …), but the only unknown input is rating() (Uint<64>), about 4 bits. Anyone reading the chain can try every value (at most 10 tries) and recover it.",
           "quantity": "4 bits",
           "privacy": true
         }
@@ -80,7 +80,7 @@
           "native": "critical",
           "line": 21,
           "circuit": "record",
-          "message": "income() is hidden behind a persistentHash anyone can reverse. `incomes` receives persistentHash(… income() …), but the only unknown input is income() (Uint<32>), about 20 bits. Anyone reading the chain can try every value (at most 1,048,576 tries) and recover it.",
+          "message": "income() is hidden behind a persistentHash anyone can reverse. `incomes` receives persistentHash(… income() …), but the only unknown input is income() (Uint<32>), about 20 bits. Anyone reading the chain can try every value (at most 1,000,000 tries) and recover it.",
           "quantity": "20 bits",
           "privacy": true
         }
@@ -107,7 +107,7 @@
           "native": "critical",
           "line": 21,
           "circuit": "pick_",
-          "message": "pick() is hidden behind a persistentCommit anyone can reverse. `picks` receives persistentCommit(… pick() …), but the only unknown input is pick() (Uint<8>), about 2 bits. Anyone reading the chain can try every value (at most 4 tries) and recover it.",
+          "message": "pick() is hidden behind a persistentCommit anyone can reverse. `picks` receives persistentCommit(… pick() …), but the only unknown input is pick() (Uint<8>), about 2 bits. Anyone reading the chain can try every value (at most 3 tries) and recover it.",
           "quantity": "2 bits",
           "privacy": true
         }
@@ -124,7 +124,7 @@
           "native": "critical",
           "line": 23,
           "circuit": "pick_",
-          "message": "pick() is hidden behind a persistentCommit anyone can reverse. `picks` receives persistentCommit(… pick() …), but the only unknown input is pick() (Uint<8>), about 2 bits. Anyone reading the chain can try every value (at most 4 tries) and recover it.",
+          "message": "pick() is hidden behind a persistentCommit anyone can reverse. `picks` receives persistentCommit(… pick() …), but the only unknown input is pick() (Uint<8>), about 2 bits. Anyone reading the chain can try every value (at most 3 tries) and recover it.",
           "quantity": "2 bits",
           "privacy": true
         }
@@ -636,7 +636,7 @@
     {
       "id": "examples/examples/battleship/contract/battleship.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "linkable",
@@ -664,8 +664,8 @@
           "native": "info",
           "line": 130,
           "circuit": "player1Shoot",
-          "message": "argument `x` is published in the clear. `board2Hits` member receives argument `x` (Uint<8>, 8 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "8 bits",
+          "message": "argument `x` is published in the clear. `board2Hits` member receives argument `x` (Uint<8>, 5 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "5 bits",
           "privacy": true
         },
         {
@@ -674,8 +674,8 @@
           "native": "info",
           "line": 133,
           "circuit": "player1Shoot",
-          "message": "argument `x` is published in the clear. `player1Shot` pushFront receives argument `x` (Uint<8>, 8 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "8 bits",
+          "message": "argument `x` is published in the clear. `player1Shot` pushFront receives argument `x` (Uint<8>, 5 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "5 bits",
           "privacy": true
         },
         {
@@ -684,8 +684,8 @@
           "native": "info",
           "line": 152,
           "circuit": "player2Shoot",
-          "message": "argument `x` is published in the clear. `board1Hits` member receives argument `x` (Uint<8>, 8 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "8 bits",
+          "message": "argument `x` is published in the clear. `board1Hits` member receives argument `x` (Uint<8>, 5 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "5 bits",
           "privacy": true
         },
         {
@@ -694,8 +694,8 @@
           "native": "info",
           "line": 155,
           "circuit": "player2Shoot",
-          "message": "argument `x` is published in the clear. `player2Shot` pushFront receives argument `x` (Uint<8>, 8 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
-          "quantity": "8 bits",
+          "message": "argument `x` is published in the clear. `player2Shot` pushFront receives argument `x` (Uint<8>, 5 bits) as a readable value. Fine if it is meant to be public; a leak if not.",
+          "quantity": "5 bits",
           "privacy": true
         },
         {
@@ -763,7 +763,7 @@
     {
       "id": "examples/examples/calculator/contract/calculator.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -850,7 +850,7 @@
     {
       "id": "examples/examples/election/contract/election.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "linkable",
@@ -937,7 +937,7 @@
     {
       "id": "examples/examples/hello-world/contract/hello-world.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -954,7 +954,7 @@
     {
       "id": "examples/examples/private-bid/contract/private-bid.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "linkable",
@@ -1011,7 +1011,7 @@
     {
       "id": "examples/examples/private-party/contract/private-party.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -1058,7 +1058,7 @@
     {
       "id": "examples/examples/private-tip-jar/contract/private-tip-jar.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -1135,7 +1135,7 @@
     {
       "id": "examples/examples/private-tip-jar/contract/tip-token.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -1152,7 +1152,7 @@
     {
       "id": "examples/examples/secret-message/contract/secret-message.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "linkable",
@@ -1199,7 +1199,7 @@
     {
       "id": "examples/examples/shielded-chips/contract/chips.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -1416,7 +1416,7 @@
     {
       "id": "examples/examples/shielded-chips/contract/roulette.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -1593,7 +1593,7 @@
     {
       "id": "examples/examples/silent-auction/contract/silent-auction.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "linkable",
@@ -1690,7 +1690,7 @@
     {
       "id": "examples/examples/token-transfers/contract/token-transfers.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -1907,7 +1907,7 @@
     {
       "id": "examples/examples/zk-loan/contract/zk-loan.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -2060,13 +2060,13 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/caller/Caller.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": []
     },
     {
       "id": "examples/experimental/q2-ledger9/contracts/caller/Proxy.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -2083,7 +2083,7 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/eth-addr-secp/prove-eth-addr-secp.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -2110,7 +2110,7 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/events/Events.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -2217,7 +2217,7 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/fungible-token/FungibleToken.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -2364,7 +2364,7 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/no-witness-dex/DEX.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "branch",
@@ -2501,7 +2501,7 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/no-witness-dex/FungibleToken.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -2660,7 +2660,7 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/uniswap/DEX.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -2767,7 +2767,7 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/uniswap/MyToken.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -2904,7 +2904,7 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/uniswap/USDC.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -2981,7 +2981,7 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/usdcx/bridged-usdc-mint.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": [
         {
           "rule": "published",
@@ -3048,7 +3048,7 @@
     {
       "id": "examples/experimental/q2-ledger9/contracts/verify-sequential-secp/verify-sequential-secp.compact",
       "status": "complete",
-      "note": "compact 0.36.0",
+      "note": "compact 0.36.1",
       "findings": []
     },
     {
@@ -3476,7 +3476,7 @@
           "native": "critical",
           "line": 27,
           "circuit": "constructor",
-          "message": "winningNumber() is hidden behind a persistentHash anyone can reverse. `sealedDraw` receives persistentHash(… winningNumber() …), but the only unknown input is winningNumber() (Uint<16>), about 14 bits. Anyone reading the chain can try every value (at most 16,384 tries) and recover it.",
+          "message": "winningNumber() is hidden behind a persistentHash anyone can reverse. `sealedDraw` receives persistentHash(… winningNumber() …), but the only unknown input is winningNumber() (Uint<16>), about 14 bits. Anyone reading the chain can try every value (at most 10,000 tries) and recover it.",
           "quantity": "14 bits",
           "privacy": true
         }
@@ -3581,7 +3581,7 @@
       ]
     }
   ],
-  "seconds": 675,
+  "seconds": 729,
   "corpus": {
     "sets": [
       "zoo",
