@@ -141,6 +141,6 @@ export function resolveWallet(net: string, role?: string): ResolvedWallet {
     `No wallet for role '${canonical}' on network '${net}'. Set ` +
       `MIDNIGHT_${upper}_${canonical}_SEED (plus MIDNIGHT_${upper}_${canonical}_BIRTHDAY ` +
       `to enable fast-sync) in the repo-root .env.${net}. ` +
-      `Run \`yarn wallets:new\` to generate and \`yarn preseed:cut\` first — see FAST-SYNC.md.`,
+      `(In midnight-examples, \`yarn wallets:new\` and \`yarn preseed:cut\` make these; Tell's own scripts use the house wallet in chain/src/house.ts.) See chain/src/fast-sync/README.md.`,
   );
 }

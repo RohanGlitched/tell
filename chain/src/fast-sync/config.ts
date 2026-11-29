@@ -40,7 +40,7 @@ export const PREVIEW_CONFIG: NetworkConfig = {
 //
 // Blockfrost numbers ledger events and transactions differently from the
 // official indexer, so a preseed bundle or saved wallet state is only valid on
-// the indexer that produced it. See FAST-SYNC.md.
+// the indexer that produced it. See README.md in this folder.
 export function withBlockfrostKey(url: string, projectId: string): string {
   const sep = url.includes('?') ? '&' : '?';
   return `${url}${sep}project_id=${encodeURIComponent(projectId)}`;

@@ -6,7 +6,8 @@
   "license": "Apache-2.0",
   "workspaces": ["engine", "zoo", "web", "chain", "desk", "mcp", "vscode", "radar"],
   "scripts": {
-    "test": "npm test --workspaces --if-present"
+    "test": "npm run test:all",
+    "test:all": "npm run compact -w zoo && npm run compact -w desk && npm test -w engine && npm test -w zoo && npm test -w desk && npm test -w mcp && npm run package -w vscode && npm test -w vscode && npm test -w radar"
   },
   "overrides": {
     "@midnight-ntwrk/wallet-sdk": "1.2.0",
