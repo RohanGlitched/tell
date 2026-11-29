@@ -27,6 +27,8 @@ if (fs.existsSync(path.join(deskSrc, 'view.ts'))) {
   fs.writeFileSync(path.join(dst, 'README.md'), 'Generated copy of ../../desk/src/{view,codec}.ts (scripts/contracts.mjs). Edit them in desk/, not here.\n');
 }
 // Desk's deployment record (address, demo steps, published reports and grades).
+const LABELS_NOTE =
+  "Step names, report labels (ballot, board, vault, outreach bundle) and contract names here are labels the site adds for Tell's own demo reports and the contracts Tell graded. Desk stores none of them on chain: a report there is a commitment, a per-report tag, times and a status, and a grade is keyed by code hash.";
 const deskDep = ['preprod', 'preview'].map((n) => path.resolve(here, '../../chain', `desk-${n}.json`)).find((f) => fs.existsSync(f));
 if (deskDep) {
   // Publish the deployment record without anything a sealed report keeps private: a report's digest
@@ -37,8 +39,10 @@ if (deskDep) {
   // them by note, and a key may name the team a note went to, so keys stay off the site.
   if (dep.outreach) dep.outreach = { sealed: Object.values(dep.outreach).reduce((n, o) => n + (o.notes ?? 1), 0), reports: Object.keys(dep.outreach).length, ids: Object.values(dep.outreach).map((o) => o.id).sort() };
   for (const s of dep.steps ?? []) if (s.step.startsWith('seal outreach ') && s.step !== 'seal outreach bundle') s.step = 'seal outreach note';
+  // The names in this record are the site's labels for Tell's own demo reports and contracts; the chain holds none of them.
+  dep._labels = LABELS_NOTE;
   // Only what the site shows: drop anything else a record might carry.
-  for (const k of Object.keys(dep)) if (!['network', 'contract', 'version', 'previous', 'address', 'deployTx', 'attesterHash', 'embargoSeconds', 'rulesVersion', 'maintainers', 'steps', 'reports', 'outreach', 'grades'].includes(k)) delete dep[k];
+  for (const k of Object.keys(dep)) if (!['_labels', 'network', 'contract', 'version', 'previous', 'address', 'deployTx', 'attesterHash', 'embargoSeconds', 'rulesVersion', 'maintainers', 'steps', 'reports', 'outreach', 'grades'].includes(k)) delete dep[k];
   fs.writeFileSync(path.resolve(here, '../data/desk-deployment.json'), JSON.stringify(dep, null, 2) + '\n');
 }
 else if (!fs.existsSync(path.resolve(here, '../data/desk-deployment.json'))) fs.writeFileSync(path.resolve(here, '../data/desk-deployment.json'), '{}\n');

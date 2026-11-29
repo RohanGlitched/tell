@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-07",
+  "updatedAt": "2026-11-29",
   "segments": [
     {
       "id": "teams",
@@ -97,7 +97,7 @@
       ],
       "status": "in progress",
       "price": "$3,000 to $6,000 a year per firm",
-      "priceNote": "A price we will test, not sold yet. Pilot talks requested with two firms on November 7; the first engagement is free."
+      "priceNote": "A price we will test, not sold yet. Pilot talks requested with two firms on November 7, no reply as of November 29; the first engagement is free."
     },
     {
       "id": "sponsorship",
@@ -130,7 +130,7 @@
       ],
       "status": "in progress",
       "price": "Free to read",
-      "priceNote": "Deployed on Preprod; the first grades are being recorded. Writing grades is part of the audit and pull-request offers."
+      "priceNote": "Deployed on Preprod with 4 grades on chain since November 7: leaky ballot F, fixed ballot B and Tell Desk A attested by Tell, plus Desk's own self-reported A. Writing grades is part of the audit and pull-request offers."
     }
   ],
   "numbers": [
@@ -190,7 +190,7 @@
         "low": 15000,
         "high": 30000,
         "basis": "Firms with Compact or Midnight work we can point to (OpenZeppelin, CertiK, Kann Audits) or named in the Wave 2 review (Trail of Bits, Least Authority).",
-        "status": "pilot talks requested with 2 firms; no reply yet"
+        "status": "pilot talks requested with 2 firms on November 7; no reply as of November 29"
       },
       {
         "label": "Ecosystem maintenance grant",

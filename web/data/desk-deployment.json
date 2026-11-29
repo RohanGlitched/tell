@@ -188,5 +188,6 @@
       "https://github.com/RohanGlitched/sheaf",
       "https://github.com/RohanGlitched/tell"
     ]
-  }
+  },
+  "_labels": "Step names, report labels (ballot, board, vault, outreach bundle) and contract names here are labels the site adds for Tell's own demo reports and the contracts Tell graded. Desk stores none of them on chain: a report there is a commitment, a per-report tag, times and a status, and a grade is keyed by code hash."
 }

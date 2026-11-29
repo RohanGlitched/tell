@@ -5,7 +5,7 @@ import { MarginSection, StatusPill } from '@/components/ui';
 import { Ticks } from '@/components/Ticks';
 import Wave3Band from '@/components/Wave3Band';
 import { fixedBallot, leakyBallot, short } from '@/lib/ballots';
-import { business, desk, numberWord, tests, zooCounts } from '@/lib/content';
+import { business, desk, fmtDate, numberWord, surveyRerun, tests, zooCounts } from '@/lib/content';
 import deskDeployment from '@/data/desk-deployment.json';
 import { fixOf, KIND_LABEL, SEVERITY_ORDER, type ScanResponse } from '@/lib/types';
 import integrations from '@/data/integrations.json';
@@ -44,8 +44,13 @@ export default function Home() {
   const verified = cp?.verified
     ? { gradeAfter: cp.gradeAfter, lines: cp.diff.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l)).slice(0, 8) }
     : null;
-  const total = Object.values(survey.grades).reduce((a, b) => a + b, 0);
-  const serious = new Set(survey.cases.map((c) => c.project)).size;
+  // The home page shows the latest survey run (the Nov 29 re-run, Wave 3 engine) and names the first run
+  // (Oct 11, Wave 2 engine) beside it, so the older numbers are never read as current.
+  const latest = surveyRerun.after ?? surveyRerun.before;
+  const grades = latest.grades;
+  const total = Object.values(grades).reduce((a, b) => a + b, 0);
+  const serious = latest.mediumOrWorse;
+  const first = { date: survey.generatedAt, serious: new Set(survey.cases.map((c) => c.project)).size };
   const items = integrations.items;
   const deskAddr = (deskDeployment as { address?: string }).address ?? null;
 
@@ -283,19 +288,19 @@ export default function Home() {
           <div className="mt-5 grid gap-5 md:grid-cols-2">
             <div className="rounded-lg bg-white p-5 text-[var(--ink)] sm:p-6">
               <h3 className="font-[family-name:var(--serif)] text-[19px] font-semibold">Every buildathon app, scanned</h3>
-              <p className="mt-1 text-[14px] text-[var(--graphite)]">
-                {survey.repositoriesListed} public repositories, {survey.contractsAnalyzed} contracts compiled, {survey.projectsAnalyzed} projects analysed circuit by circuit. {serious} with a finding at
-                medium or worse, each read by hand.
+              <p className="mt-1 text-[14px] text-[var(--graphite)]" data-testid="home-survey">
+                Re-run {fmtDate(latest.date)} with the Wave 3 engine: {survey.repositoriesListed} public repositories, {latest.contractsAnalyzed} contracts compiled, {latest.projectsAnalyzed} projects
+                analysed circuit by circuit. {serious} with a finding at medium or worse. The first run, {fmtDate(first.date)} with the Wave 2 engine, found {first.serious}, each read by hand.
               </p>
-              <div className="mb-2.5 mt-4 flex h-[34px] gap-0.5 overflow-hidden rounded" role="img" aria-label={`Grades across ${total} projects: ${Object.entries(survey.grades).map(([g, n]) => `${g} ${n}`).join(', ')}`}>
-                {Object.entries(survey.grades)
+              <div className="mb-2.5 mt-4 flex h-[34px] gap-0.5 overflow-hidden rounded" role="img" aria-label={`Grades across ${total} projects: ${Object.entries(grades).map(([g, n]) => `${g} ${n}`).join(', ')}`}>
+                {Object.entries(grades)
                   .filter(([, n]) => n > 0)
                   .map(([g, n]) => (
                     <span key={g} style={{ flex: n, minWidth: 5, background: GRADE_FILL[g] }} />
                   ))}
               </div>
               <p className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-[var(--graphite)]">
-                {Object.entries(survey.grades)
+                {Object.entries(grades)
                   .filter(([, n]) => n > 0)
                   .map(([g, n]) => (
                     <span key={g}>
@@ -304,9 +309,10 @@ export default function Home() {
                     </span>
                   ))}
               </p>
-              <Link href="/survey" className="mt-4 inline-block text-[14px]">
-                Read the survey
-              </Link>
+              <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[14px]">
+                <Link href="/adoption#rerun">The re-run, before and after</Link>
+                <Link href="/survey">The first run, in detail</Link>
+              </p>
             </div>
             <div className="rounded-lg bg-white p-5 text-[var(--ink)] sm:p-6">
               <h3 className="font-[family-name:var(--serif)] text-[19px] font-semibold">The leak zoo</h3>

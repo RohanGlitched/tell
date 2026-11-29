@@ -94,6 +94,10 @@ export default function DeskLive() {
         <p className="mt-1 max-w-[64ch] text-[14.5px] text-[var(--graphite)]">
           What anyone sees: a commitment, a tag that differs per report, times and a status. Not the text, not the project, not who wrote it.
         </p>
+        <p className="mt-1 max-w-[64ch] text-[13.5px] text-[var(--graphite)]" data-testid="desk-labels-note">
+          The chain stores no names. Where this site names one of Tell’s own demo reports (ballot, board, vault) or a graded contract, the label comes
+          from Tell’s deployment record, not from Desk.
+        </p>
         <div className="mt-4 overflow-x-auto rounded-lg border border-[var(--rule)]">
           <table className="w-full min-w-[640px] border-collapse text-[13.5px]">
             <thead className="bg-[var(--mist)] text-left">
@@ -161,10 +165,10 @@ function GradeTable({ grades }: { grades: DeskGrade[] }) {
   if (grades.length === 0)
     return (
       <div className="mt-4 rounded-lg border border-dashed border-[var(--rule-strong)] bg-[var(--mist)] px-5 py-4 text-[14.5px] text-[var(--graphite)]" data-testid="desk-grades-empty">
-        <p className="font-semibold text-[var(--ink)]">No grades on chain yet: the registry is ready, the first attestations are next.</p>
+        <p className="font-semibold text-[var(--ink)]">No grades could be read from this Desk right now.</p>
         <p className="mt-1">
-          Tell’s grades for the zoo ballots are being recorded by the second Desk deployment. Until then the lookup below still reads a contract from the
-          indexer and computes its code hash, the key a wallet would use.
+          Desk v2 on Preprod has held four grades since November 7. The lookup below still reads a contract from the indexer and computes its code
+          hash, the key a wallet would use.
         </p>
       </div>
     );

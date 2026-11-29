@@ -3,6 +3,7 @@ import Link from 'next/link';
 import survey from '@/data/survey.json';
 import { KIND_LABEL, type FindingKind, type Severity } from '@/lib/types';
 import { PageHead } from '@/components/ui';
+import { fmtDate, surveyRerun } from '@/lib/content';
 
 export const metadata: Metadata = {
   title: 'Buildathon survey',
@@ -19,10 +20,19 @@ export default function SurveyPage() {
   const seriousProjects = new Set(s.cases.map((c) => c.project)).size;
   const notCompiled = s.contractsNotCompiled.reduce((a, b) => a + b.n, 0);
   const date = new Date(s.generatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const rerun = surveyRerun.after;
   return (
     <>
-      <PageHead kicker={`Survey, ${date}`} title={`What ${s.projectsAnalyzed} Midnight apps give away`}>
+      <PageHead kicker={`Survey, first run, ${date} (Wave 2 engine)`} title={`What ${s.projectsAnalyzed} Midnight apps give away`}>
         <p>{s.method}</p>
+        {rerun && (
+          <p data-testid="survey-rerun">
+            This page is the first run, {date}, with the Wave 2 engine. The same repositories were scanned again on {fmtDate(rerun.date)} with the Wave 3
+            engine: {rerun.projectsAnalyzed} projects, {rerun.contractsAnalyzed} contracts, grades{' '}
+            {(['A', 'B', 'C', 'D', 'F'] as const).filter((g) => rerun.grades[g] > 0).map((g) => `${g} ${rerun.grades[g]}`).join(', ')}, {rerun.mediumOrWorse} projects at
+            medium or worse. The new rules explain most of the change. <Link href="/adoption#rerun">The re-run, before and after</Link>.
+          </p>
+        )}
       </PageHead>
     <div className="wrap pb-16 pt-12 sm:pt-14">
 
