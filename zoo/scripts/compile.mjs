@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
 // Compiles every zoo contract into managed/<name>. Pass --keys to also build proving keys.
 // Ledger 8 contracts (contracts/) use Compact 0.31.1; Ledger 9 contracts (ledger9/contracts/:
 // events, cross-contract calls) need 0.36.0 and land in ledger9/managed/<name>.

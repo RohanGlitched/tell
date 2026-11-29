@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Rohan Borade
+# SPDX-License-Identifier: Apache-2.0
+
 name: ci
 on: [push, pull_request]
 permissions:
@@ -212,7 +215,7 @@ jobs:
       - name: Fixed contracts stay clean
         uses: ./
         with:
-          path: zoo/contracts/ballot-fixed.compact zoo/contracts/payband-fixed.compact zoo/contracts/reserve-fixed.compact zoo/contracts/vault-fixed.compact zoo/contracts/board-fixed.compact zoo/contracts/raffle-fixed.compact zoo/contracts/faucet-fixed.compact zoo/contracts/deposit-fixed.compact
+          path: zoo/contracts/ballot-fixed.compact zoo/contracts/payband-fixed.compact zoo/contracts/reserve-fixed.compact zoo/contracts/vault-fixed.compact zoo/contracts/board-fixed.compact zoo/contracts/raffle-fixed.compact zoo/contracts/faucet-fixed.compact zoo/contracts/deposit-fixed.compact zoo/contracts/club-fixed.compact zoo/contracts/keyring-fixed.compact zoo/contracts/inspect-fixed.compact zoo/contracts/cardroom-fixed.compact
           fail-on: medium
           upload-sarif: 'false'
       - name: Leaky contracts are caught
@@ -220,7 +223,7 @@ jobs:
         uses: ./
         continue-on-error: true
         with:
-          path: zoo/contracts/ballot-leaky.compact zoo/contracts/payband-leaky.compact zoo/contracts/reserve-leaky.compact zoo/contracts/vault-leaky.compact zoo/contracts/board-leaky.compact zoo/contracts/raffle-leaky.compact zoo/contracts/faucet-leaky.compact zoo/contracts/deposit-leaky.compact
+          path: zoo/contracts/ballot-leaky.compact zoo/contracts/payband-leaky.compact zoo/contracts/reserve-leaky.compact zoo/contracts/vault-leaky.compact zoo/contracts/board-leaky.compact zoo/contracts/raffle-leaky.compact zoo/contracts/faucet-leaky.compact zoo/contracts/deposit-leaky.compact zoo/contracts/club-leaky.compact zoo/contracts/keyring-leaky.compact zoo/contracts/inspect-leaky.compact zoo/contracts/cardroom-leaky.compact
           fail-on: medium
       - name: Expect the leaky scan to fail
         if: steps.leaky.outcome != 'failure'
