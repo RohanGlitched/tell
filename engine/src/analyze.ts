@@ -601,7 +601,9 @@ function analyzeCircuit(
         // the exact count when an assert bounds the only unknown input (5 for a 1-5 rating)
         const triesFor = (s: Source, bits: number) => {
           const r = ranges.get(s.key);
-          return r && bits === s.bits && r.hi > r.lo && r.hi - r.lo < 2n ** BigInt(bits) ? (r.hi - r.lo).toLocaleString('en-US') : fmtTries(bits);
+          const n = r ? r.hi - r.lo : 0n;
+          // small counts exactly; a huge one (a salary above 0) reads better as a power of two
+          return r && bits === s.bits && n > 0n && n < 2n ** BigInt(bits) && n <= 1_000_000n ? n.toLocaleString('en-US') : fmtTries(bits);
         };
         // Arguments are usually public inputs the caller chose; witnesses are the private data.
         // Witnesses are the private data. Arguments are just as private in Compact, but usually carry
