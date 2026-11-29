@@ -147,12 +147,18 @@ describe.skipIf(!hasCompiler)('tell_scan against the leak zoo', () => {
     expect(text(res)).toContain('grade F');
   });
 
-  it('scans a directory: every zoo contract', async () => {
-    const res = await call('tell_scan', { path: ZOO });
+  it('scans a directory: every zoo contract (an inline policy replaces the repository tell.json)', async () => {
+    const res = await call('tell_scan', { path: ZOO, policy: {} });
     const cs = contracts(res);
     expect(cs).toHaveLength(fs.readdirSync(ZOO).filter((f) => f.endsWith('.compact')).length);
     expect(cs.every((c) => c.ok)).toBe(true);
     expect(cs.filter((c) => c.file.endsWith('-leaky.compact')).every((c) => serious(c).length === 1)).toBe(true);
+  });
+
+  it("scans a directory with the repository's tell.json: the leaky examples are left out", async () => {
+    const cs = contracts(await call('tell_scan', { path: ZOO }));
+    expect(cs.length).toBe(fs.readdirSync(ZOO).filter((f) => f.endsWith('-fixed.compact')).length);
+    expect(cs.some((c) => c.file.endsWith('-leaky.compact'))).toBe(false);
   });
 
   it('uses the compiler version asked for', async () => {

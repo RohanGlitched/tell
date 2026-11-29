@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
 // Downloads the official Compact compilers (Linux x86_64) into web/bin/<version>/compactc.bin.
 // Runs before `next build`, so the scan function can compile any contract the way its pragma asks.
 import fs from 'node:fs';

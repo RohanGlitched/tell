@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
 // Regenerates test/fixtures/r2c/*.txt from the zoo and the bundled sample sources.
 //   npx tsx scripts/fixtures.ts            everything
 //   npx tsx scripts/fixtures.ts name…      only these (file names without .compact)

@@ -1,0 +1,42 @@
+reduce-to-circuit:
+(program (kernel-declaration (%kernel.3 () (Kernel)))
+  (public-ledger-declaration
+    ((%tolerance.2 (0) (__compact_Cell (tunsigned 65535)))
+      (%inspections.1 (1) (Map (tbytes 32) (tbytes 32)))))
+  (native
+    %persistentCommit.4
+    ((%value.5
+       (tstruct
+         Inspection
+         (measurement (tunsigned 65535))
+         (withinTolerance (tboolean))))
+      (%rand.6 (tbytes 32)))
+    (tbytes 32))
+  (witness %measurement.7 () (tunsigned 65535))
+  (witness %measureSalt.8 () (tbytes 32))
+  (circuit %inspect.0 ((%lot.10 (tbytes 32))) (ttuple)
+    (= #t %m.11 (call %measurement.7))
+    (= #t %t.14 (public-ledger %tolerance.2 (0) read))
+    (= #t %t.15 (< 16 %t.14 %m.11))
+    (= #t %t.16 (select %t.15 #t #f))
+    (= #t %t.17 (select %t.15 #f #t))
+    (= #t %t.18 (select %t.15 #f #t))
+    (= #t
+       %r.12
+       (new (tstruct
+              Inspection
+              (measurement (tunsigned 65535))
+              (withinTolerance (tboolean)))
+            %m.11
+            %t.18))
+    (= #t %t.19 (call %measureSalt.8))
+    (= #t %tmp.13 (call %persistentCommit.4 %r.12 %t.19))
+    (= #t
+       %t.20
+       (public-ledger %inspections.1 (1) insert %lot.10 %tmp.13))
+    (= #t %t.21 (tuple)) %t.21))
+tell-constructor:
+(constructor
+      ((%limit.9 (tunsigned 65535)))
+      (seq (public-ledger %tolerance.2 (0) write %limit.9)
+           (tuple)))

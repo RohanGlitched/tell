@@ -1,6 +1,9 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { adoption, fmtDate, surveyRerun, type OutreachRow, type SurveySnapshot } from '@/lib/content';
+import { adoption, fmtDate, surveyRerun, wave3, type OutreachRow, type SurveySnapshot } from '@/lib/content';
 import { CtaRow, Page, PageHead, Section, Slot, Stat, StatusPill } from '@/components/ui';
 
 export const metadata: Metadata = {
@@ -21,7 +24,6 @@ const KIND_TEXT: Record<OutreachRow['kind'], string> = { issue: 'GitHub issue', 
 
 export default function AdoptionPage() {
   const a = adoption;
-  const teams = a.outreach.filter((o) => !o.official);
   const official = a.outreach.filter((o) => o.official);
   const fetched = a.fetchedAt ? `${fmtDate(a.fetchedAt)}, ${new Date(a.fetchedAt).toISOString().slice(11, 16)} UTC` : 'not yet';
 
@@ -30,7 +32,7 @@ export default function AdoptionPage() {
       <PageHead kicker={`Read from GitHub on ${fetched}`} title="Who uses Tell">
         <p>
           The numbers below are as small as they are. A script reads them from GitHub’s public API and the page shows them with the date. Teams we wrote to
-          are never named here: they appear as Project A, Project B, with their sector. Midnight’s own example repositories are named and linked.
+          are never named or listed one by one here: only the totals are shown. Midnight’s own example repositories are named and linked.
         </p>
       </PageHead>
 
@@ -43,7 +45,11 @@ export default function AdoptionPage() {
           label="repositories outside ours running the Tell Action"
           note={a.action.counted ? undefined : 'Counted only when the script runs with a GitHub token (code search needs one).'}
         />
-        <Stat n={`${a.totals.fixed} / ${a.totals.contacted}`} label="leaks fixed, of the teams and repositories contacted" />
+        <Stat
+          n={`${a.totals.leaksFixed ?? a.totals.fixed} / ${a.totals.leaks ?? a.totals.contacted}`}
+          label="leaks fixed: 11 team issues and 1 upstream issue"
+          note="The upstream pull request is a proposed README change, not a leak, so it is not counted."
+        />
       </dl>
       </div>
 
@@ -52,16 +58,34 @@ export default function AdoptionPage() {
         note="Outreach"
         noteText="Teams are never named here. Findings are theirs to fix."
         title="Outreach to teams"
-        intro="Teams whose contracts had a finding in the survey that we confirmed by hand get a private note: the line, what it gives away, and the fix. Here is where each note stands."
+        intro="Outreach so far: 11 team issues + 1 upstream issue + 1 upstream PR. Each team whose contract had a finding in the survey that we confirmed by hand got a public GitHub issue on its own repository. It says only that the scanner found something and asks where to send the details; the first version named the file and the kind of finding, and we edited that out the same day. Only the totals are shown here, so the page cannot be matched to a team."
       >
-        <OutreachTable rows={teams} />
-        <p className="mt-3 text-[14px] text-[var(--graphite)]">
-          {a.totals.contacted} contacted · {a.totals.replied} replied · {a.totals.fixed} fixed · {a.totals.open} still open. Replies count comments from anyone other than us.
+        <dl className="grid gap-6 sm:grid-cols-4" data-testid="outreach-totals">
+          <Stat n={a.teams.contacted} label="teams contacted" />
+          <Stat n={a.teams.replied} label="replied" />
+          <Stat n={a.teams.fixed} label="fixed" />
+          <Stat n={a.teams.open} label="issues still open" />
+        </dl>
+        <p className="mt-3 max-w-[72ch] text-[14px] text-[var(--graphite)]">
+          Replies count comments from anyone other than us. On {fmtDate(a.fetchedAt)} the 11 team issues had no replies, and the{' '}
+          <a href="#rerun">November 29 survey re-run</a> found that none of the 11 teams had changed the flagged code.
         </p>
       </Section>
 
-      <Section id="examples" tone="mist" note="Upstream" noteText="Midnight's own examples may be named and linked." title="Midnight’s own examples" intro="Findings in the official example repositories, filed as public issues.">
+      <Section id="examples" tone="mist" note="Upstream" noteText="Midnight's own examples may be named and linked." title="Midnight’s own examples" intro="A finding in an official example, filed as a public issue, with a README pull request beside it.">
         <OutreachTable rows={official} />
+        <h3 className="mt-8 font-[family-name:var(--serif)] text-[19px] font-medium">{wave3.upstream.title}</h3>
+        <ol className="mt-3 space-y-2.5" data-testid="upstream-events">
+          {wave3.upstream.events.map((e) => (
+            <li key={e.date + e.text.slice(0, 12)} className="grid gap-1 text-[15px] sm:grid-cols-[150px_1fr]">
+              <span className="num font-semibold">{fmtDate(e.date)}</span>
+              <span>
+                {e.text} {e.href && <a href={e.href}>Source</a>}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 max-w-[72ch] text-[14.5px] text-[var(--graphite)]">{wave3.upstream.note}</p>
       </Section>
 
       <Section
@@ -88,15 +112,23 @@ export default function AdoptionPage() {
             </Slot>
           )}
         </div>
+        {surveyRerun.after ? <p className="mt-4 max-w-[72ch] text-[15px] leading-relaxed text-[var(--graphite)]">{surveyRerun.note}</p> : null}
       </Section>
 
       <Section id="repository" tone="mist" note="GitHub" noteText="Public counts, plus traffic when the token can read it." title="The repository">
         <dl className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <Stat n={a.repo.watchers ?? '–'} label="watching" />
-          <Stat n={a.repo.openIssues ?? '–'} label="open issues and pull requests" />
+          <Stat n={a.repo.openIssues ?? '–'} label={`open issues and pull requests on ${fmtDate(a.fetchedAt)}`} />
           <Stat n={a.traffic?.uniqueVisitors14d ?? '–'} label="unique visitors, last 14 days" note={a.traffic ? undefined : 'Traffic needs a token with push access.'} />
           <Stat n={a.traffic?.uniqueCloners14d ?? '–'} label="unique cloners, last 14 days" note={a.traffic ? undefined : 'Traffic needs a token with push access.'} />
         </dl>
+        {a.traffic?.since && (
+          <p className="mt-6 max-w-[70ch] text-[14.5px] text-[var(--graphite)]" data-testid="traffic-since">
+            Since {fmtDate(a.traffic.since)}: {a.traffic.viewsSince ?? 0} repository views and {a.traffic.clonesSince ?? 0} clones, kept day by day across runs of the
+            script because GitHub keeps only 14 days.
+            {a.traffic.referrers && a.traffic.referrers.length > 0 && <> Top referring sites: {a.traffic.referrers.slice(0, 5).map((r) => `${r.site} (${r.views})`).join(', ')}.</>}
+          </p>
+        )}
       </Section>
 
       <Section id="method" note="Method" noteText="Run the script yourself; the page renders its output." title="How these numbers are made">
@@ -161,9 +193,14 @@ function OutreachTable({ rows }: { rows: OutreachRow[] }) {
               <td className="py-2.5 pr-3 text-[var(--graphite)]">{o.topic ?? '–'}</td>
               <td className="py-2.5 pr-3 text-[var(--graphite)]">{KIND_TEXT[o.kind]}</td>
               <td className="num py-2.5 pr-3 text-[var(--graphite)]">{o.openedAt ? fmtDate(o.openedAt) : '–'}</td>
-              <td className="py-2.5 pr-3">{STATE_TEXT[o.state]}</td>
+              <td className="py-2.5 pr-3">
+                {o.state === 'closed' && o.stateReason === 'not_planned' ? 'closed as not planned' : STATE_TEXT[o.state]}
+                {o.closedAt ? `, ${fmtDate(o.closedAt)}` : ''}
+              </td>
               <td className="num py-2.5 pr-3 text-right">{o.replies ?? '–'}</td>
-              <td className="py-2.5">{o.fixed ? (o.official && o.fixUrl ? <a href={o.fixUrl}>yes</a> : 'yes') : 'not yet'}</td>
+              <td className="py-2.5">
+                {o.fixed ? (o.official && o.fixUrl ? <a href={o.fixUrl}>yes</a> : 'yes') : o.counted === false ? 'not a leak' : o.official && o.state === 'closed' ? 'example retired' : 'not yet'}
+              </td>
             </tr>
           ))}
         </tbody>

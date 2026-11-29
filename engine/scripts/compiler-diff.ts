@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
 // Compiles every bundled contract (the zoo and test/fixtures/src) with two compilers and compares
 // what Tell reports. Used when a new compiler ships: any difference is an IR change to look at.
 //   npx tsx scripts/compiler-diff.ts 0.31.1 0.36.0

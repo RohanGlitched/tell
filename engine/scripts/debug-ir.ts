@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
 // Analyses an IR file written by ir-dump.ts and prints every finding.
 //   npx tsx scripts/debug-ir.ts ir.txt [source.compact]
 import fs from 'node:fs';

@@ -10,10 +10,14 @@
 //   tell [path…] --all              also print info-level disclosures
 //   tell [path…] --fix-dry-run      print verified fixes as a unified diff; change nothing
 //   tell [path…] --fix              apply verified fixes to the files, then report what is left
+//   tell [path…] --policy <file>    declared intent (default: the nearest tell.json or .tellrc.json)
+//   tell [path…] --no-policy        ignore policy files
+// A policy's `exclude` list leaves contracts out of a directory scan; a contract named directly
+// is always scanned.
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { scanPath, scanFile, findCompilers, severityRank, type ContractResult, SEVERITIES } from './index.js';
+import { listContracts, scanFile, findCompilers, severityRank, type ContractResult, type Excluded, SEVERITIES } from './index.js';
 import type { Severity, Finding } from './analyze.js';
 import { toSarif } from './sarif.js';
 import { planFixes, describeVerification, type FilePlan } from './fix.js';
@@ -24,7 +28,7 @@ const opt = (n: string) => {
   const i = args.indexOf(n);
   return i >= 0 ? args[i + 1] : undefined;
 };
-const VALUED = ['--sarif', '--fail-on', '--json-out'];
+const VALUED = ['--sarif', '--fail-on', '--json-out', '--policy'];
 const paths = args.filter((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1] ?? ''));
 if (paths.length === 0) paths.push('.');
 
@@ -39,8 +43,21 @@ const COLOR: Record<Severity, (s: string) => string> = { critical: c('1;31'), hi
 const applyFixes = flag('--fix');
 const wantFixes = applyFixes || flag('--fix-dry-run');
 
+const scanOpts = flag('--no-policy') ? { policyFile: null } : opt('--policy') ? { policyFile: path.resolve(opt('--policy')!) } : {};
+if (scanOpts.policyFile && !fs.existsSync(scanOpts.policyFile)) {
+  console.error(`tell: no such policy file: ${scanOpts.policyFile}`);
+  process.exit(2);
+}
 let results: ContractResult[] = [];
-for (const p of paths) results.push(...(await scanPath(path.resolve(p))));
+const excluded: Excluded[] = [];
+{
+  const compilers = await findCompilers();
+  for (const p of paths) {
+    const l = listContracts(path.resolve(p), scanOpts);
+    excluded.push(...l.excluded);
+    for (const f of l.files) results.push(await scanFile(f, compilers, scanOpts));
+  }
+}
 
 const plans = new Map<string, FilePlan>();
 if (wantFixes) {
@@ -62,7 +79,11 @@ if (flag('--json')) {
   process.stdout.write(jsonText);
 } else {
   const showInfo = flag('--all');
-  if (results.length === 0) console.log('No Compact contracts found.');
+  if (results.length === 0) console.log(excluded.length ? 'No Compact contracts to scan.' : 'No Compact contracts found.');
+  if (excluded.length) {
+    const by = [...new Set(excluded.map((e) => path.relative(process.cwd(), e.policy) || e.policy))];
+    console.log(dim(`${excluded.length} contract${excluded.length === 1 ? '' : 's'} left out by the exclude list in ${by.join(', ')}`));
+  }
   for (const r of results) {
     const rel = path.relative(process.cwd(), r.file) || r.file;
     if (!r.ok) {
@@ -72,7 +93,7 @@ if (flag('--json')) {
     const rep = r.report!;
     const live = rep.findings.filter((f) => !f.suppressed);
     const counts = SEVERITIES.filter((s) => r.counts![s]).map((s) => COLOR[s](`${r.counts![s]} ${s}`));
-    console.log(`\n${bold(rel)}  grade ${bold(r.grade!)}  ${dim(`compact ${r.compiler}, ${rep.circuits.length} circuits`)}  ${counts.join(', ')}`);
+    console.log(`\n${bold(rel)}  grade ${bold(r.grade!)}  ${dim(`compact ${r.compiler}, ${rep.circuits.length} circuits${rep.policy ? `, policy ${path.relative(process.cwd(), rep.policy) || rep.policy}` : ''}`)}  ${counts.join(', ')}`);
     for (const circ of rep.circuits) {
       const fs_ = live.filter((f) => f.circuit === circ.name && (showInfo || f.severity !== 'info'));
       if (fs_.length === 0) continue;
@@ -101,7 +122,7 @@ if (applyFixes) {
   }
   if (written) {
     const compilers = await findCompilers();
-    results = await Promise.all(results.map((r) => (plans.get(r.file)?.combined ? scanFile(r.file, compilers) : r)));
+    results = await Promise.all(results.map((r) => (plans.get(r.file)?.combined ? scanFile(r.file, compilers, scanOpts) : r)));
   }
   if (!written) log('No verified fixes to apply.');
 }

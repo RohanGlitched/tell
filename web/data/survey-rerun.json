@@ -1,12 +1,30 @@
 {
-  "status": "in progress",
-  "note": "The same survey, re-run over the same repositories after the outreach notes went out. 'before' is the published survey of October 11; 'after' is filled in when the re-run is done (engine/scripts/survey.ts).",
+  "status": "done",
+  "note": "Final re-run, November 29 2026: the same 111 repositories, each on its latest commit, scanned with the current engine (its rules are unchanged since November 7, so a repository with no new commit keeps its November 7 scan). 'before' is the published survey of October 11 (Wave 2 engine); 'after' is November 29. The Wave 3 engine's new rules (constructors, tokens, anonymous claims, derivable secrets) and Compact 0.36 explain most of the change since October, so the two runs are not a like-for-like measure of fixes. An earlier re-run on November 7 found 96 projects, 271 contracts and 18 projects at medium or worse. Since then 15 repositories pushed new commits and 5 could no longer be fetched (they keep their November 7 result); one project that now compiles is the only change in the medium-or-worse count. Of the 11 projects notified on November 7, 2 pushed new commits and none has changed the flagged code: every finding we reported is still there at its latest commit.",
   "before": {
     "date": "2026-10-11",
     "projectsAnalyzed": 96,
     "contractsAnalyzed": 248,
-    "grades": { "A": 47, "B": 34, "C": 14, "D": 0, "F": 1 },
+    "grades": {
+      "A": 47,
+      "B": 34,
+      "C": 14,
+      "D": 0,
+      "F": 1
+    },
     "mediumOrWorse": 15
   },
-  "after": null
+  "after": {
+    "date": "2026-11-29",
+    "projectsAnalyzed": 96,
+    "contractsAnalyzed": 281,
+    "grades": {
+      "A": 42,
+      "B": 35,
+      "C": 18,
+      "D": 0,
+      "F": 1
+    },
+    "mediumOrWorse": 19
+  }
 }

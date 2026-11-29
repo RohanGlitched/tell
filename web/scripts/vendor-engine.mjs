@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
 // Copies the analysis engine into web/vendor/engine so the site builds on its own (Vercel builds this folder alone).
 import fs from 'node:fs';
 import path from 'node:path';

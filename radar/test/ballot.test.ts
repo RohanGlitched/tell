@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
 // Acceptance: from Preprod chain data alone (a cached snapshot, no network and
 // no source code), Radar reads every vote off Tell's leaky ballot and nothing
 // off the fixed one.

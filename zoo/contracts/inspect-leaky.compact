@@ -1,0 +1,32 @@
+// Tell leak zoo: a branch on a private measurement (manufacturing).
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
+// A plant records each lot's inspection on chain so a buyer can later check
+// it. The measurement itself is committed with a salt, but the circuit also
+// adds the lot to a public quarantine list only when the measurement is out of
+// tolerance. Which ledger field a call writes is public: anyone can read which
+// lots failed inspection without opening a single commitment.
+
+pragma language_version 0.23;
+
+import CompactStandardLibrary;
+
+export ledger tolerance: Uint<16>;
+export ledger inspections: Map<Bytes<32>, Bytes<32>>;
+export ledger quarantine: Set<Bytes<32>>;
+
+witness measurement(): Uint<16>;
+witness measureSalt(): Bytes<32>;
+
+constructor(limit: Uint<16>) {
+  tolerance = disclose(limit);
+}
+
+export circuit inspect(lot: Bytes<32>): [] {
+  const m = measurement();
+  inspections.insert(disclose(lot), disclose(persistentCommit<Uint<16>>(m, measureSalt())));
+  if (disclose(m > tolerance)) {
+    quarantine.insert(disclose(lot));
+  }
+}

@@ -21,8 +21,7 @@ const MAX_SOURCE = 200_000;
 const behavior = (): ScrollBehavior => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
 // The API answers JSON; a platform error in front of it (413, 504) may not.
-async function readError(res: Response): Promise<string> {
-  const json = await res.json().catch(() => null);
+function errorText(res: Response, json: { error?: string } | null): string {
   if (json?.error) return json.error;
   if (res.status === 413) return 'That request is too large. The limit for a pasted contract is 200 kB.';
   if (res.status === 504) return 'The scan took too long. Large repositories are best scanned with the CLI from github.com/RohanGlitched/tell.';
@@ -46,6 +45,8 @@ export default function Scanner({ samples, sample }: { samples: Sample[]; sample
   const topRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const autoran = useRef(false);
+  // the sample whose text is in the editor, if it is unedited
+  const currentSample = samples.find((s) => s.source === source) ?? null;
 
   async function run(body: { source?: string; repo?: string; name?: string }, text = '', fixed?: { before: Grade; original: string }) {
     setError(null);
@@ -58,10 +59,11 @@ export default function Scanner({ samples, sample }: { samples: Sample[]; sample
     setBusy(true);
     try {
       const res = await fetch('/api/scan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-      if (!res.ok) throw new Error(await readError(res));
-      const json = (await res.json().catch(() => {
-        throw new Error('The scanner sent back something unreadable. Try again in a moment.');
-      })) as ScanResponse;
+      const answer = (await res.json().catch(() => null)) as (ScanResponse & { error?: string }) | null;
+      // 422 with a result: the contract did not compile, and the report shows the compiler's message
+      if (!res.ok && !(res.status === 422 && Array.isArray(answer?.contracts))) throw new Error(errorText(res, answer));
+      if (!answer) throw new Error('The scanner sent back something unreadable. Try again in a moment.');
+      const json = answer as ScanResponse;
       setResult(json);
       setScanned(text);
       setLastBody(body);
@@ -191,22 +193,49 @@ export default function Scanner({ samples, sample }: { samples: Sample[]; sample
             void run({ source }, source);
           }}
         >
-          <div className="mb-3 flex flex-wrap items-center gap-2 text-[13.5px]">
-            <span className="text-[var(--faint)]">Samples:</span>
-            {samples.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => {
-                  setSource(s.source);
-                  void run({ source: s.source, name: `${s.id}.compact` }, s.source);
-                }}
-                className="min-h-[44px] rounded-md border border-[var(--rule)] bg-white px-3 hover:border-[var(--ink-3)] sm:min-h-[32px] sm:px-2.5"
-                title={s.note}
-              >
-                {s.label}
-              </button>
-            ))}
+          {/* One row that scrolls sideways on a phone, so the editor and the Scan button stay in view;
+              it wraps on wider screens. The sample in the editor is marked. */}
+          <div className="mb-3 text-[13.5px]">
+            <div className="mb-1.5 flex items-baseline justify-between gap-3 sm:hidden">
+              <span className="text-[var(--faint)]" aria-hidden="true">
+                Samples ({samples.length}), swipe for more
+              </span>
+            </div>
+            <div
+              role="group"
+              aria-label="Sample contracts"
+              data-testid="sample-row"
+              className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:thin] sm:mx-0 sm:flex-wrap sm:items-center sm:overflow-visible sm:px-0 sm:pb-0"
+            >
+              <span className="hidden shrink-0 text-[var(--faint)] sm:inline">Samples:</span>
+              {samples.map((s) => {
+                const on = s.id === currentSample?.id;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => {
+                      setSource(s.source);
+                      void run({ source: s.source, name: `${s.id}.compact` }, s.source);
+                    }}
+                    className={`min-h-[44px] shrink-0 snap-start whitespace-nowrap rounded-md border px-3 sm:min-h-[32px] sm:px-2.5 ${on ? 'border-[var(--indigo)] bg-[var(--indigo)] text-white' : 'border-[var(--rule)] bg-white hover:border-[var(--ink-3)]'}`}
+                    title={s.note}
+                  >
+                    {s.label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-1.5 text-[12.5px] text-[var(--graphite)]" aria-live="polite" data-testid="sample-current">
+              {currentSample ? (
+                <>
+                  In the editor: <b className="font-semibold text-[var(--ink)]">{currentSample.label}</b>, {currentSample.note}.
+                </>
+              ) : (
+                'In the editor: your own contract.'
+              )}
+            </p>
           </div>
           <label htmlFor="src" className="sr-only">
             Compact source
@@ -224,7 +253,11 @@ export default function Scanner({ samples, sample }: { samples: Sample[]; sample
             <button disabled={busy || !source.trim()} className="btn btn-pri">
               {busy ? 'Compiling and tracing…' : 'Scan this contract'}
             </button>
-            <span className="text-[13.5px] text-[var(--graphite)]">Compiled by the real Compact compiler, matched to your pragma. Nothing is stored.</span>
+            <span className="text-[13.5px] text-[var(--graphite)]" data-testid="scan-mode-note">
+              {currentSample
+                ? 'Samples answer from a precomputed scan by the same engine and compilers. Edit the contract and it is compiled live, matched to your pragma. Nothing is stored.'
+                : 'Compiled by the real Compact compiler, matched to your pragma. Nothing is stored.'}
+            </span>
           </div>
         </form>
       ) : (
@@ -302,7 +335,7 @@ export default function Scanner({ samples, sample }: { samples: Sample[]; sample
         </ul>
       </Card>
       <Card title="Private by design">
-        <p className="text-[13px] text-[var(--graphite)]">Your contract is compiled in a temporary folder and deleted after the scan. A share link carries the contract inside the link itself.</p>
+        <p className="text-[13px] text-[var(--graphite)]">Your contract is compiled in a temporary folder and deleted after the scan. A share link carries the contract inside the link itself. Page views are counted by Vercel Web Analytics, without cookies, and the part of a link that holds a contract is removed before anything is counted.</p>
       </Card>
     </>
   );

@@ -99,7 +99,7 @@ export function Evidence({ links }: { links: LinkRef[] }) {
               </a>
             )
           ) : (
-            <span className="text-[var(--faint)]">{l.label} (link when it ships)</span>
+            <span className="text-[var(--graphite)]">{l.label}</span>
           )}
         </li>
       ))}

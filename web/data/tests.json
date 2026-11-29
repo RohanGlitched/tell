@@ -1,0 +1,42 @@
+{
+  "_readme": "Test counts from the last full run, the same numbers as the README's tests table. Pages read them from here (lib/content.ts tests), so one edit updates every page. ci: the last CI run on main.",
+  "runAt": "2026-11-29",
+  "total": 439,
+  "workspaces": {
+    "engine": 281,
+    "zoo": 35,
+    "desk": 40,
+    "mcp": 41,
+    "vscode": 24,
+    "radar": 18
+  },
+  "zoo": {
+    "attack": 26,
+    "autofix": 9
+  },
+  "ci": {
+    "commit": "ccddad6",
+    "date": "2026-11-29",
+    "jobs": 16,
+    "passed": 439,
+    "skipped": 0,
+    "zooCompilers": [
+      "0.30.0",
+      "0.31.1",
+      "0.34.0",
+      "0.35.0",
+      "0.36.0",
+      "0.36.1"
+    ],
+    "deskCompilers": [
+      "0.35.0",
+      "0.36.0",
+      "0.36.1"
+    ],
+    "web": {
+      "passed": 27,
+      "skipped": 23
+    },
+    "url": "https://github.com/RohanGlitched/tell/actions/runs/46269668380"
+  }
+}

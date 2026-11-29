@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
 // Radar's fast persistentHash must agree with the Compact runtime, byte for byte.
 import fs from 'node:fs';
 import os from 'node:os';

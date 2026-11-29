@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { adoption, fmtDate, wave3, type CriterionId, type FeedbackRow } from '@/lib/content';
@@ -16,6 +19,11 @@ const CRITERION_SHORT: Record<CriterionId, string> = {
   communication: 'Communication',
   business: 'Business',
 };
+
+// What each "learned" item rests on, so an assumption is never read as a finding.
+const LOG_KIND = { shipped: 'Shipped', incident: 'Incident', fix: 'Fix' } as const;
+
+const BASIS = { observed: 'Observed in our own work', practice: 'How we work', assumption: 'Design assumption, not yet tested with users' } as const;
 
 export default function Wave3Page() {
   const w = wave3;
@@ -62,7 +70,7 @@ export default function Wave3Page() {
       >
         <p>{w.summary}</p>
         <p>
-          Wave 2: {w.wave2.points} points, tied for the top, {w.wave2.prize}. Reviewed by {w.wave2.reviewer} on {fmtDate(w.wave2.reviewedOn)}.
+          Wave 2: {w.wave2.points} points, tied for the top ({w.wave2.resultsUrl ? <a href={w.wave2.resultsUrl}>results on AKINDO</a> : 'results on AKINDO'}), {w.wave2.prize}. Reviewed by {w.wave2.reviewer} on {fmtDate(w.wave2.reviewedOn)}.
         </p>
       </PageHead>
 
@@ -151,12 +159,51 @@ export default function Wave3Page() {
         <dl className="grid gap-5 rounded-lg bg-white p-5 text-[var(--ink)] sm:grid-cols-4 sm:p-6">
           <Stat n={adoption.repo.stars ?? '–'} label="GitHub stars" />
           <Stat n={adoption.action.counted ? (adoption.action.otherRepositories ?? 0) : '–'} label={adoption.action.counted ? 'other repositories using the Action' : 'repositories using the Action: counted with a token'} />
-          <Stat n={adoption.totals.contacted} label="teams and example repositories contacted" />
-          <Stat n={adoption.totals.fixed} label="leaks fixed after a note" />
+          <Stat n={adoption.teams.contacted} label="team issues, plus 1 upstream issue and 1 upstream PR" />
+          <Stat n={`${adoption.totals.leaksFixed ?? adoption.totals.fixed} / ${adoption.totals.leaks ?? adoption.totals.contacted}`} label="leaks fixed after a note (the PR is not a leak)" />
         </dl>
         <p className="mt-4 text-[14px] text-[#e1dbff] [&_a]:text-white">
           Fetched {fmtDate(adoption.fetchedAt)}. <Link href="/adoption">The adoption page</Link> has the method and every row; <Link href="/teams">who pays</Link> has the offers.
         </p>
+      </Section>
+
+      <Section
+        id="log"
+        note="Wave 3 log"
+        noteText="What shipped, what broke and how it was fixed."
+        title="Challenges and an incident"
+        intro="A dated record of Wave 3, the failure included."
+      >
+        <ol className="border-t-2 border-[var(--indigo)]" data-testid="wave3-log">
+          {w.log.map((e) => (
+            <li key={`${e.date}-${e.title}`} className="grid gap-2 border-b border-[var(--rule)] py-4 md:grid-cols-[150px_1fr]">
+              <div>
+                <p className="num text-[14px] font-semibold">{fmtDate(e.date)}</p>
+                <p className={`mt-0.5 text-[12.5px] font-semibold ${e.kind === 'incident' ? 'text-[var(--marker-ink)]' : 'text-[var(--graphite)]'}`}>{LOG_KIND[e.kind]}</p>
+              </div>
+              <div>
+                <h3 className="font-[family-name:var(--serif)] text-[19px] font-medium">{e.title}</h3>
+                <p className="mt-1 max-w-[72ch] text-[15px] text-[var(--graphite)]">
+                  {e.text} {e.href && <ChangeLink href={e.href}>Evidence</ChangeLink>}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <Section id="upstream" tone="mist" note="Upstream" noteText="Midnight's own examples may be named and linked." title={w.upstream.title}>
+        <ol className="space-y-3" data-testid="upstream-events">
+          {w.upstream.events.map((e) => (
+            <li key={e.date + e.text.slice(0, 12)} className="grid gap-1 text-[15px] sm:grid-cols-[150px_1fr]">
+              <span className="num font-semibold">{fmtDate(e.date)}</span>
+              <span>
+                {e.text} {e.href && <a href={e.href}>Source</a>}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 max-w-[72ch] text-[14.5px] text-[var(--graphite)]">{w.upstream.note}</p>
       </Section>
 
       <Section id="learned" note="Bringing it to market" noteText="What the Wave 2 recap asked teams to share." title="What we learned, and what would help">
@@ -167,6 +214,7 @@ export default function Wave3Page() {
               {w.learned.map((l) => (
                 <li key={l.title}>
                   <h4 className="font-[family-name:var(--serif)] text-[19px] font-medium">{l.title}</h4>
+                  {'basis' in l && l.basis && <p className="mt-0.5 text-[12.5px] font-semibold text-[var(--marker-ink)]">{BASIS[l.basis]}</p>}
                   <p className="mt-1 text-[15px] text-[var(--graphite)]">{l.text}</p>
                 </li>
               ))}

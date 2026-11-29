@@ -9,9 +9,9 @@
 //                                                 # needs a token) and traffic, if the token can read it
 //
 // Outreach comes from web/data/outreach.json, merged with web/data/outreach.local.json when it
-// exists (git-ignored; for team URLs that should not be in the public repository). The output is
-// anonymised: team repositories are counted and labelled ("Project A (supply chain)"), never named
-// or linked. Only repositories owned by midnightntwrk keep their URL.
+// exists (git-ignored; team URLs, sectors and topics, which must not be in the public repository).
+// The output is anonymised: team repositories are only counted, never named, linked, labelled by
+// sector or described by finding. Only repositories owned by midnightntwrk keep a row and a URL.
 // The token is only ever sent to api.github.com and is never printed.
 
 import fs from 'node:fs';
@@ -72,10 +72,38 @@ const repo = {
 };
 
 // ---- traffic: only with a token that has push access; otherwise left out -----------------------
+// GitHub keeps 14 days of traffic. Each run merges the days it sees into the history already in
+// adoption.json (a day seen again takes the newer count), so totals since the first run survive.
+// Unique visitors cannot be added up across days, so the history keeps them per day only.
+// Referrers are sites (github.com, google.com), never people.
 let traffic = null;
 if (TOKEN) {
-  const [v, c] = await Promise.all([gh(`/repos/${REPO}/traffic/views`), gh(`/repos/${REPO}/traffic/clones`)]);
-  if (v.ok && c.ok) traffic = { views14d: v.json.count, uniqueVisitors14d: v.json.uniques, clones14d: c.json.count, uniqueCloners14d: c.json.uniques };
+  const [v, c, refs] = await Promise.all([gh(`/repos/${REPO}/traffic/views`), gh(`/repos/${REPO}/traffic/clones`), gh(`/repos/${REPO}/traffic/popular/referrers`)]);
+  if (v.ok && c.ok) {
+    const byDay = new Map((readJson('adoption.json', {}).traffic?.daily ?? []).map((d) => [d.date, d]));
+    const merge = (list, count, uniques) => {
+      for (const x of list ?? []) {
+        const date = String(x.timestamp).slice(0, 10);
+        byDay.set(date, { date, views: 0, uniqueVisitors: 0, clones: 0, uniqueCloners: 0, ...byDay.get(date), [count]: x.count, [uniques]: x.uniques });
+      }
+    };
+    merge(v.json.views, 'views', 'uniqueVisitors');
+    merge(c.json.clones, 'clones', 'uniqueCloners');
+    const daily = [...byDay.values()].sort((a, b) => a.date.localeCompare(b.date));
+    traffic = {
+      views14d: v.json.count,
+      uniqueVisitors14d: v.json.uniques,
+      clones14d: c.json.count,
+      uniqueCloners14d: c.json.uniques,
+      since: daily[0]?.date ?? null,
+      viewsSince: daily.reduce((n, d) => n + (d.views ?? 0), 0),
+      clonesSince: daily.reduce((n, d) => n + (d.clones ?? 0), 0),
+      referrers: refs.ok ? refs.json.map((x) => ({ site: x.referrer, views: x.count, unique: x.uniques })) : null,
+      daily,
+    };
+  } else {
+    errors.push(`traffic: GitHub answered ${v.status || c.status || 'nothing'} (traffic needs a token with push access to ${REPO})`);
+  }
 }
 
 // ---- repositories using the Action: code search, which needs authentication --------------------
@@ -118,11 +146,11 @@ for (const base of outreachFile.entries ?? []) {
   const ref = parseIssueUrl(e.url);
   // official: the URL's owner is midnightntwrk (or, before a URL is recorded, an "mn-" entry)
   const official = ref ? ref.owner.toLowerCase() === OFFICIAL : String(e.id).startsWith('mn-');
-  const label = official ? e.label : `${e.label}${e.sector ? ` (${e.sector})` : ''}`;
+  // a team row never carries its sector or topic, even in memory past this point
   const row = {
     id: e.id,
-    label,
-    sector: e.sector ?? null,
+    label: e.label,
+    sector: official ? (e.sector ?? null) : null,
     kind: e.kind ?? (ref ? (ref.pr ? 'pr' : 'issue') : 'note'),
     official,
     url: official && ref ? e.url : null,
@@ -131,7 +159,11 @@ for (const base of outreachFile.entries ?? []) {
     replies: typeof e.replies === 'number' ? e.replies : null,
     fixed: Boolean(e.fixCommit),
     fixUrl: official && e.fixCommit ? e.fixCommit : null,
-    topic: e.topic ?? null,
+    topic: official ? (e.topic ?? null) : null,
+    // a pull request is a proposed change, not a leak, so it is not counted in "leaks fixed"
+    counted: e.counted ?? (e.kind ?? '') !== 'pr',
+    closedAt: null,
+    stateReason: null,
   };
   if (ref) {
     const base = `/repos/${ref.owner}/${ref.name}/issues/${ref.number}`;
@@ -139,9 +171,11 @@ for (const base of outreachFile.entries ?? []) {
     if (issue.ok) {
       row.openedAt = issue.json.created_at;
       row.state = issue.json.state;
+      row.closedAt = issue.json.closed_at ?? null;
+      row.stateReason = issue.json.state_reason ?? null; // completed | not_planned | reopened | null
       // replies: comments from anyone other than the person who opened it
       const comments = await gh(`${base}/comments?per_page=100`);
-      if (comments.ok) row.replies = comments.json.filter((c) => c.user?.login !== issue.json.user?.login).length;
+      if (comments.ok) row.replies = comments.json.filter((c) => c.user?.login !== issue.json.user?.login && c.user?.type !== 'Bot' && !/bot|claassistant/i.test(c.user?.login ?? '')).length;
       else row.replies = issue.json.comments;
       if (ref.pr) {
         const pr = await gh(`/repos/${ref.owner}/${ref.name}/pulls/${ref.number}`);
@@ -159,14 +193,27 @@ for (const base of outreachFile.entries ?? []) {
   outreach.push(row);
 }
 
+const leakRows = outreach.filter((o) => o.counted);
 const totals = {
+  // leaks: the 11 team issues and the upstream issue; the upstream pull request is not a leak
+  leaks: leakRows.length,
+  leaksFixed: leakRows.filter((o) => o.fixed).length,
   contacted: outreach.filter((o) => o.state !== 'pending').length,
   replied: outreach.filter((o) => (o.replies ?? 0) > 0).length,
   fixed: outreach.filter((o) => o.fixed).length,
   open: outreach.filter((o) => o.state === 'open').length,
 };
 
-const out = { fetchedAt: new Date().toISOString(), authenticated: Boolean(TOKEN), repo, traffic, action, outreach, totals, errors };
+// Team rows are published only as totals: per-row order, dates, sectors or topics could be joined
+// with the public issues to say which team has which finding. Midnight's own examples keep a row.
+const teamRows = outreach.filter((o) => !o.official);
+const teams = {
+  contacted: teamRows.filter((o) => o.state !== 'pending').length,
+  replied: teamRows.filter((o) => (o.replies ?? 0) > 0).length,
+  fixed: teamRows.filter((o) => o.fixed).length,
+  open: teamRows.filter((o) => o.state === 'open').length,
+};
+const out = { fetchedAt: new Date().toISOString(), authenticated: Boolean(TOKEN), repo, traffic, action, outreach: outreach.filter((o) => o.official), teams, totals, errors };
 fs.writeFileSync(path.join(DATA, 'adoption.json'), JSON.stringify(out, null, 2) + '\n');
 console.log(
   `adoption.json written: ${repo.stars ?? '?'} stars, ${repo.forks ?? '?'} forks; Action ${action.counted ? `${action.repositories} repositories` : 'not counted (no token)'}; outreach ${totals.contacted} contacted, ${totals.replied} replied, ${totals.fixed} fixed${errors.length ? `; ${errors.length} problem(s): ${errors.join('; ')}` : ''}`,

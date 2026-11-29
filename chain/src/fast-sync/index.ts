@@ -1,6 +1,6 @@
 // Vendored from midnightntwrk/midnight-examples packages/fast-sync (Apache-2.0).
 // Shared test-wallet harness for running the examples against a remote
-// Midnight network (preview / preprod). See FAST-SYNC.md at the repo root.
+// Midnight network (preview / preprod). See README.md in this folder.
 
 export type { WalletSecret } from './types.js';
 export {

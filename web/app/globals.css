@@ -1,3 +1,6 @@
+/* Copyright (C) 2026 Rohan Borade */
+/* SPDX-License-Identifier: Apache-2.0 */
+
 @import 'tailwindcss';
 
 /* Tell: Redacted. A privacy leak is a redaction that doesn't hold. The brand device is the
@@ -343,6 +346,12 @@ code {
 .stamp.solid {
   background: var(--sealed);
   color: #fff;
+}
+/* a verified patch that changes what the contract accepts */
+.stamp.warn {
+  color: var(--marker-ink);
+  border-color: var(--marker);
+  transform: none;
 }
 
 /* ---- legacy helpers, restyled ------------------------------------------------------------ */

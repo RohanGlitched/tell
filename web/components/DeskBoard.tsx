@@ -12,6 +12,7 @@ import { NETWORKS, type NetworkName } from '@/lib/networks';
 import { canonicalRepo, projectId, reportDigest, toHex } from '@/vendor/desk/codec';
 import { GradeSeal } from './brand';
 import { Slot } from './ui';
+import deployments from '@/data/deployments.json';
 
 const short = (h: string, a = 8, b = 6) => (h.length > a + b + 1 ? `${h.slice(0, a)}…${h.slice(-b)}` : h);
 const when = (s: number) => (s ? new Date(s * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC' : '–');
@@ -65,8 +66,9 @@ export default function DeskLive() {
         .
       </p>
 
-      <dl className="grid gap-5 sm:grid-cols-4">
+      <dl className="grid gap-5 sm:grid-cols-3 lg:grid-cols-5">
         {[
+          [data.maintainerCredentials, 'maintainer credentials: the set an answer hides in'],
           [data.sealedCount, 'reports sealed'],
           [data.reports.filter((r) => r.status === 'fixed').length, 'marked fixed by a maintainer'],
           [revealed.length, 'revealed and checkable'],
@@ -79,10 +81,22 @@ export default function DeskLive() {
         ))}
       </dl>
 
+      <p className="max-w-[72ch] text-[14.5px] text-[var(--graphite)]" data-testid="desk-credentials">
+        {data.maintainerCredentials} maintainer credential{data.maintainerCredentials === 1 ? '' : 's'} registered
+        {data.maintainerRepos.length > 0 ? <> ({data.maintainerRepos.map((r) => canonicalRepo(r).replace(/^github\.com\//, '')).join(', ')})</> : null}. An
+        acknowledgement or fix proves only that one of them answered, not which one; with a single credential that would say who. Every demo
+        transaction is still submitted by Tell’s one house wallet, so an observer sees one operator in every role.
+        {data.outreachIds.length > 0 ? (data.outreachIds.length === 1 && data.outreachNotes > 1 ? ` One sealed report covers the ${data.outreachNotes} leak notes Tell sent to teams on November 7: it commits to a private list of each note’s digest, so revealing it later proves every note existed by then. The notes and their projects stay private.` : ` ${data.outreachIds.length} of the sealed reports are leak notes Tell sent to teams; their texts and projects stay private.`) : ''}
+      </p>
+
       <div>
         <h3 className="font-[family-name:var(--serif)] text-[21px] font-medium">Sealed reports</h3>
         <p className="mt-1 max-w-[64ch] text-[14.5px] text-[var(--graphite)]">
           What anyone sees: a commitment, a tag that differs per report, times and a status. Not the text, not the project, not who wrote it.
+        </p>
+        <p className="mt-1 max-w-[64ch] text-[13.5px] text-[var(--graphite)]" data-testid="desk-labels-note">
+          The chain stores no names. Where this site names one of Tell’s own demo reports (ballot, board, vault) or a graded contract, the label comes
+          from Tell’s deployment record, not from Desk.
         </p>
         <div className="mt-4 overflow-x-auto rounded-lg border border-[var(--rule)]">
           <table className="w-full min-w-[640px] border-collapse text-[13.5px]">
@@ -137,17 +151,27 @@ export default function DeskLive() {
         <h3 className="font-[family-name:var(--serif)] text-[21px] font-medium">The grade registry</h3>
         <p className="mt-1 max-w-[64ch] text-[14.5px] text-[var(--graphite)]">
           Grades are keyed by code hash: SHA-256 over every circuit’s name and verifier key. A wallet computes it from any contract address and reads the grade
-          here. Tell’s attestations come first; a maintainer’s self-report is flagged.
+          here. Tell’s attestations come first. A maintainer’s self-report is flagged and names its project; each project has its own slot for a
+          code hash, so no one can take another team’s.
         </p>
         <GradeTable grades={[...data.grades, ...data.selfGrades]} />
-        <GradeLookup />
+        <GradeLookup empty={data.grades.length + data.selfGrades.length === 0} />
       </div>
     </div>
   );
 }
 
 function GradeTable({ grades }: { grades: DeskGrade[] }) {
-  if (grades.length === 0) return <p className="mt-4 text-[14.5px] text-[var(--faint)]">No grades recorded yet.</p>;
+  if (grades.length === 0)
+    return (
+      <div className="mt-4 rounded-lg border border-dashed border-[var(--rule-strong)] bg-[var(--mist)] px-5 py-4 text-[14.5px] text-[var(--graphite)]" data-testid="desk-grades-empty">
+        <p className="font-semibold text-[var(--ink)]">No grades could be read from this Desk right now.</p>
+        <p className="mt-1">
+          Desk v2 on Preprod has held four grades since November 7. The lookup below still reads a contract from the indexer and computes its code
+          hash, the key a wallet would use.
+        </p>
+      </div>
+    );
   return (
     <div className="mt-4 overflow-x-auto rounded-lg border border-[var(--rule)]">
       <table className="w-full min-w-[560px] border-collapse text-[13.5px]">
@@ -162,7 +186,7 @@ function GradeTable({ grades }: { grades: DeskGrade[] }) {
         </thead>
         <tbody>
           {grades.map((g) => (
-            <tr key={g.codeHash + String(g.selfReported)} className="border-t border-[var(--rule)]">
+            <tr key={g.codeHash + String(g.selfReported) + (g.project ?? '')} className="border-t border-[var(--rule)]">
               <td className="px-4 py-2.5">{g.contract ?? <span className="text-[var(--faint)]">unnamed</span>}</td>
               <td className="mono px-4 py-2.5" title={g.codeHash}>
                 {short(g.codeHash)}
@@ -170,7 +194,18 @@ function GradeTable({ grades }: { grades: DeskGrade[] }) {
               <td className="px-4 py-2">
                 <GradeSeal grade={g.grade} size={30} caption={null} />
               </td>
-              <td className="px-4 py-2.5">{g.selfReported ? <span className="status" data-status="planned">self-reported</span> : <span className="status" data-status="done">attested by Tell</span>}</td>
+              <td className="px-4 py-2.5">
+                {g.selfReported ? (
+                  <>
+                    <span className="status" data-status="planned">self-reported</span>
+                    <span className="mt-1 block text-[12.5px] text-[var(--graphite)]" title={g.project}>
+                      by {g.repo ? canonicalRepo(g.repo) : `project ${short(g.project ?? '')}`}
+                    </span>
+                  </>
+                ) : (
+                  <span className="status" data-status="done">attested by Tell</span>
+                )}
+              </td>
               <td className="num px-4 py-2.5 text-[var(--graphite)]">
                 {g.rules}, #{g.scan}
               </td>
@@ -182,26 +217,36 @@ function GradeTable({ grades }: { grades: DeskGrade[] }) {
   );
 }
 
-function GradeLookup() {
-  const [address, setAddress] = useState('');
+// Real contracts on the same network to try the lookup with: the leak zoo's ballots.
+const EXAMPLES = [
+  { label: 'Leaky ballot', address: deployments.contracts['ballot-leaky'].address },
+  { label: 'Fixed ballot', address: deployments.contracts['ballot-fixed'].address },
+];
+
+function GradeLookup({ empty }: { empty: boolean }) {
+  const [address, setAddress] = useState(EXAMPLES[0].address);
   const [busy, setBusy] = useState(false);
-  const [out, setOut] = useState<{ codeHash: string; grade: DeskGrade | null } | { error: string } | null>(null);
+  const [out, setOut] = useState<{ codeHash: string; grade: DeskGrade | null; selfReports?: DeskGrade[] } | { error: string } | null>(null);
+  const look = async (a: string) => {
+    setBusy(true);
+    setOut(null);
+    try {
+      const r = await fetch(`/api/desk?address=${encodeURIComponent(a.trim())}`);
+      const j = await r.json();
+      setOut(r.ok ? j : { error: j.error ?? 'Lookup failed.' });
+    } catch {
+      setOut({ error: 'Could not reach the indexer. Try again.' });
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <form
       className="mt-5 rounded-lg border border-[var(--rule)] bg-white p-5"
-      onSubmit={async (e) => {
+      data-testid="desk-lookup"
+      onSubmit={(e) => {
         e.preventDefault();
-        setBusy(true);
-        setOut(null);
-        try {
-          const r = await fetch(`/api/desk?address=${encodeURIComponent(address.trim())}`);
-          const j = await r.json();
-          setOut(r.ok ? j : { error: j.error ?? 'Lookup failed.' });
-        } catch {
-          setOut({ error: 'Could not reach the indexer. Try again.' });
-        } finally {
-          setBusy(false);
-        }
+        void look(address);
       }}
     >
       <label htmlFor="desk-address" className="block text-[14px] font-semibold">
@@ -220,18 +265,49 @@ function GradeLookup() {
           {busy ? 'Reading…' : 'Read its grade'}
         </button>
       </div>
+      <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[13px] text-[var(--graphite)]">
+        <span>Try a real contract on this network:</span>
+        {EXAMPLES.map((x) => (
+          <button
+            key={x.address}
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setAddress(x.address);
+              void look(x.address);
+            }}
+            className="min-h-[40px] rounded-md border border-[var(--rule)] bg-white px-3 hover:border-[var(--ink-3)] sm:min-h-[30px] sm:px-2.5"
+          >
+            Try the {x.label.toLowerCase()}
+          </button>
+        ))}
+      </div>
       {out && 'error' in out && (
         <p role="alert" className="mt-3 text-[14px] text-[var(--marker-ink)]">
           {out.error}
         </p>
       )}
       {out && !('error' in out) && (
-        <div className="mt-4 flex flex-wrap items-center gap-4 text-[14px]">
-          {out.grade ? <GradeSeal grade={out.grade.grade} size={40} caption={null} /> : null}
-          <p>
-            Code hash <code>{short(out.codeHash)}</code>:{' '}
-            {out.grade ? (out.grade.selfReported ? `grade ${out.grade.grade}, self-reported by its maintainer` : `grade ${out.grade.grade}, attested by Tell`) : 'no grade recorded for this code.'}
-          </p>
+        <div className="mt-4 grid gap-3 text-[14px]">
+          <div className="flex flex-wrap items-center gap-4">
+            {out.grade ? <GradeSeal grade={out.grade.grade} size={40} caption={null} /> : null}
+            <p>
+              Code hash <code>{short(out.codeHash)}</code>: {out.grade
+                ? `grade ${out.grade.grade}, attested by Tell.`
+                : empty
+                  ? 'the contract was found and its code hash computed, but the registry holds no grades yet. Grades are being recorded by the second Desk deployment; this lookup will answer once they are.'
+                  : 'no grade from Tell for this code.'}
+            </p>
+          </div>
+          {(out.selfReports ?? []).length > 0 && (
+            <ul className="grid gap-1 text-[13.5px] text-[var(--graphite)]">
+              {(out.selfReports ?? []).map((s) => (
+                <li key={s.project}>
+                  Self-reported grade {s.grade} by {s.repo ? canonicalRepo(s.repo) : <span className="mono">project {short(s.project ?? '')}</span>}: a claim by that project, one slot per project.
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </form>

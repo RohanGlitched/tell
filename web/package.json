@@ -1,6 +1,6 @@
 {
   "name": "@tell/web",
-  "version": "0.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
@@ -14,9 +14,8 @@
     "adoption": "node scripts/adoption.mjs"
   },
   "dependencies": {
-    "@midnight-ntwrk/midnight-js-indexer-public-data-provider": "4.1.1",
-    "@midnight-ntwrk/midnight-js-network-id": "4.1.1",
-    "@midnight-ntwrk/midnight-js-protocol": "4.1.1",
+    "@midnight-ntwrk/compact-runtime": "0.21.0",
+    "@vercel/analytics": "2.0.1",
     "fflate": "^0.8.2",
     "next": "15.5.27",
     "react": "19.1.1",
@@ -33,9 +32,7 @@
     "typescript": "^5.9.3"
   },
   "overrides": {
-    "@midnight-ntwrk/wallet-sdk": "1.2.0",
-    "@midnight-ntwrk/ledger-v8": "8.1.0",
-    "@midnight-ntwrk/onchain-runtime-v3": "3.0.0"
+    "@midnightntwrk/onchain-runtime-v4": "4.0.2"
   },
   "engines": {
     "node": ">=22"

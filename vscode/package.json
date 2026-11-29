@@ -2,7 +2,7 @@
   "name": "tell-vscode",
   "displayName": "Tell: privacy leaks in Compact",
   "description": "Marks the lines of a Midnight Compact contract that give private data away, in bits, with the fix.",
-  "version": "0.1.0",
+  "version": "1.2.0",
   "publisher": "rohanglitched",
   "license": "Apache-2.0",
   "type": "module",
@@ -69,7 +69,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@tell/engine": "0.1.0",
+    "@tell/engine": "1.2.0",
     "@types/node": "^22.0.0",
     "@types/vscode": "~1.90.0",
     "@vscode/vsce": "^4.1.0",
