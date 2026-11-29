@@ -15,7 +15,7 @@
     "autofix": 9
   },
   "ci": {
-    "commit": "ccddad6",
+    "commit": "477d4b3",
     "date": "2026-11-29",
     "jobs": 16,
     "passed": 439,
@@ -37,6 +37,6 @@
       "passed": 27,
       "skipped": 23
     },
-    "url": "https://github.com/RohanGlitched/tell/actions/runs/46269668380"
+    "url": "https://github.com/RohanGlitched/tell/actions/runs/46270806517"
   }
 }

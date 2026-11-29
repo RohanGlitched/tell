@@ -129,6 +129,26 @@ const CASES: Case[] = [
     fix: 'Derive the account id and the private scalar from the seed under two different domain separators; the id says nothing about the scalar.',
   },
   {
+    id: 'cardroom',
+    name: 'The card room',
+    kind: 'Same tag on every action',
+    severity: 'medium',
+    story: 'Players sit by a tag, hash(player key), so the key never goes on chain, and each hand is committed with a salt. But every hand a player sits in stores the same tag.',
+    finding: 'Every play stores the same tag derived from playerKey(): all of one player’s hands line up, and identifying one hand identifies all of them.',
+    attack: 'The test plays 24 hands among four players and groups the public seats by tag: learn one player’s tag once and their whole history follows.',
+    fix: 'A one-time seat tag, hash(player key, hand number): different on every hand, and the player can still recompute it to prove a seat was theirs.',
+  },
+  {
+    id: 'inspect',
+    name: 'The inspection record',
+    kind: 'Secret-dependent branch',
+    severity: 'medium',
+    story: 'Each lot’s measurement is committed with a salt so a buyer can check it later. But the circuit also adds the lot to a public quarantine list, only when the measurement is out of tolerance.',
+    finding: 'Whether the quarantine list is touched depends on measurement(), and the outcome is filed under the lot id the call publishes, so anyone can read it lot by lot.',
+    attack: 'The test inspects a batch of lots and reads every failed one off the public quarantine list, without opening a single commitment.',
+    fix: 'Every inspection writes the same field the same way: one commitment to the measurement and whether it was within tolerance. A failed lot and a passed lot leave the same trace.',
+  },
+  {
     id: 'poll',
     name: 'The poll (Ledger 9)',
     kind: 'Guessable hash, in an event',
@@ -147,8 +167,8 @@ export default function ZooPage() {
       <PageHead kicker="Evidence" title="The leak zoo">
         <p>
           {numberWord(zooCounts.pairs, true)} pairs of small contracts ({zooCounts.contracts} in all, {zooCounts.ledger8} pairs on Ledger 8 and {zooCounts.ledger9} on Ledger 9), each a leak
-          a careful developer could ship and its fix: votes, salaries, bids, keys, tags, membership claims, a constructor, shielded and unshielded tokens, and a Ledger 9 event.
-          For every pair Tell reports the leak on the left, and an attack test reads the secret back out of public state. {tests.zoo.attack} attack tests, and auto-fix tests that apply Tell’s verified patches to the five original leaky contracts and run the attacks again, <a href="https://github.com/RohanGlitched/tell/actions/workflows/ci.yml">run in CI</a>.
+          a careful developer could ship and its fix: votes, salaries, bids, keys, tags, membership claims, seats at a table, a quarantine list, a constructor, shielded and unshielded tokens, and a Ledger 9 event.
+          For every pair Tell reports the leak on the left, and an attack test reads the secret back out of public state. {tests.zoo.attack} attack tests, and {tests.zoo.autofix} auto-fix tests that apply Tell’s verified patches to seven of the leaky contracts and run the attacks again, <a href="https://github.com/RohanGlitched/tell/actions/workflows/ci.yml">run in CI</a>.
         </p>
       </PageHead>
     <div className="wrap pb-16 pt-12 sm:pt-14">

@@ -33,12 +33,12 @@ Compared with the Wave 2 submission (tag [`v1.0.0`](https://github.com/RohanGlit
 6. **Tell Desk**, a new Compact contract, deployed on Preprod ([`desk/`](../desk), [docs/desk.md](desk.md)).
 7. **Radar**: a source-free privacy scan of 329 Preprod contracts from chain data alone ([`radar/`](../radar)).
 8. **MCP server** for coding agents and a **VS Code extension** ([`mcp/`](../mcp), [`vscode/`](../vscode)).
-9. **Leak zoo: 5 pairs to 11** (raffle with a constructor leak, faucet with a public coin nonce, deposit paid in the clear, a members' club whose claims carry the member's leaf, a keyring whose public account id is a private key, a Ledger 9 poll that emits its vote hash), with 22 attack tests, up from 10.
+9. **Leak zoo: 5 pairs to 13** (raffle with a constructor leak, faucet with a public coin nonce, deposit paid in the clear, a members' club whose claims carry the member's leaf, a keyring whose public account id is a private key, a Ledger 9 poll that emits its vote hash, a card room that seats every hand under the same player tag, an inspection record that adds failed lots to a public list), with 26 attack tests, up from 10.
 10. **Benchmark** against Nightshade, compact-guard, compact-lint and OpenZeppelin's Compact detectors on 79 files, and Tell on Nightshade's own published corpus ([`bench/`](../bench), [docs/evidence.md](evidence.md#how-tell-compares)).
 11. **Website** redesigned, with new pages for Wave 3, Tell Desk, users and pricing, and adoption.
 12. **Outreach**: 11 team issues + 1 upstream issue + 1 upstream PR, and pilot talks requested with two audit firms (below).
 
-Tests went from 97 in two workspaces (87 engine, 10 zoo) to 407 in six ([Setup and tests](../README.md#setup-and-tests)).
+Tests went from 97 in two workspaces (87 engine, 10 zoo) to 439 in six, none skipped ([Setup and tests](../README.md#setup-and-tests)).
 
 ## Outreach
 
@@ -50,8 +50,8 @@ Tests went from 97 in two workspaces (87 engine, 10 zoo) to 407 in six ([Setup a
 
 - **November 7.** Tell reported that the election example ties each revealed vote to the voter's registration key: issue [midnight-examples#90](https://github.com/midnightntwrk/midnight-examples/issues/90). We also submitted README pull request [#92](https://github.com/midnightntwrk/midnight-examples/pull/92) saying so, and signed the CLA.
 - **November 10.** The maintainer, nstanford5, wrote on #92: "once you add verified signatures for commits I'll be happy to get this merged".
-- **November 13.** He closed #92: "Election has been reworked and replaced by Voting".
-- **November 18.** He closed #90 as not planned: "This example was retired".
+- **November 13.** nstanford5 closed #92: "Election has been reworked and replaced by Voting".
+- **November 18.** nstanford5 closed #90 as not planned: "This example was retired".
 - **Now.** Tell scans the new [`examples/voting/contract/voting.compact`](https://github.com/midnightntwrk/midnight-examples/blob/4c4614c/examples/voting/contract/voting.compact) (midnight-examples at commit `4c4614c`, November 27) at grade **A** (22 findings, all info). The vote-to-registration-key link we reported is gone: ballots are keyed by a separate one-time hash, bound to the proposal and the contract instance. The Voting example is a sample on [/scan](https://tell-midnight.vercel.app/scan).
 
 We do not claim our report caused the rework. This is the order of events and the maintainer's own words.
@@ -71,4 +71,5 @@ We do not claim our report caused the rework. This is the order of events and th
 | from about November 9 | Live demo broken by Preprod's new state format; smoke check red daily. |
 | November 13 and 18 | Upstream PR #92 and issue #90 closed by the maintainer (above). |
 | November 29 | Live demo fixed (`a7aa608`), no redeploy; Compact 0.36.1 added to CI (16 jobs, green). |
+| November 29 | Release [v1.2.0](https://github.com/RohanGlitched/tell/releases/tag/v1.2.0): fixes reuse a salt witness the contract already declares (the fix on PR #1 is one committed line), bounds from `<=`, `>=` and negations, a branch filed under a public id rates medium, `exclude` in `tell.json` (Tell's own badge grades its real contracts: B), two more zoo pairs (13); 439 tests, none skipped; `uses: RohanGlitched/tell@v1` points at it. |
 | November 29 | Final survey re-run (`8173846`): the same 111 repositories on their latest commits, 96 projects, 281 contracts, grades A 42, B 35, C 18, F 1, 19 projects at medium or worse; none of the 11 notified teams has changed the flagged code. |

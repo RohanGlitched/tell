@@ -179,7 +179,7 @@ export const desk = deskJson as Desk;
 // ---- zoo.json ---------------------------------------------------------------------------------
 // Counts for copy, taken from the zoo itself (scripts/samples.mjs copies every pair), so a new
 // pair updates every page that mentions the zoo.
-const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen'];
 export const numberWord = (n: number, capital = false) => {
   const w = WORDS[n] ?? String(n);
   return capital ? w[0].toUpperCase() + w.slice(1) : w;

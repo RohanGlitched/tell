@@ -3,6 +3,7 @@
 <p align="center">
   <a href="https://github.com/RohanGlitched/tell/actions/workflows/ci.yml"><img src="https://github.com/RohanGlitched/tell/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/RohanGlitched/tell/actions/workflows/smoke.yml"><img src="https://github.com/RohanGlitched/tell/actions/workflows/smoke.yml/badge.svg" alt="Daily Preprod smoke check"></a>
+  <a href="https://tell-midnight.vercel.app/scan#r=RohanGlitched/tell"><img src="https://tell-midnight.vercel.app/api/badge/RohanGlitched/tell" alt="Tell privacy grade of this repository"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0d1220" alt="Apache-2.0"></a>
   <img src="https://img.shields.io/badge/Compact-0.30%E2%80%930.36.1%20tested%2C%200.29%20supported-1a1040" alt="Compact 0.30 to 0.36.1 tested in CI, 0.29 supported">
   <img src="https://img.shields.io/badge/Ledger-8%20%2B%209-1a1040" alt="Ledger 8 and 9">
@@ -31,7 +32,7 @@
    compact update 0.31.1 && compact update 0.36.0
    git clone https://github.com/RohanGlitched/tell && cd tell
    npm ci && npm ci --prefix zoo/ledger9
-   npm run test:all      # compiles the zoo and Desk, then 407 tests in six workspaces (about 10 minutes)
+   npm run test:all      # compiles the zoo and Desk, then 439 tests in six workspaces (about 10 minutes)
    ```
 
    The same suites run in [CI](https://github.com/RohanGlitched/tell/actions/workflows/ci.yml): 16 jobs, all green on November 29.
@@ -50,9 +51,9 @@ Status as of November 29, 2026. Every point of the Wave 2 review, in the reviewe
 
 - **On testnet, as the review asked:** both ballots and Tell Desk are on Midnight Preprod, addresses below.
 - **A second contract with real private state:** Tell Desk seals findings as commitments, maintainers answer with zero-knowledge Merkle membership proofs, and grades are keyed by code hash. Version 2 has run its whole lifecycle on Preprod (17 transactions).
-- **Engine:** Compact 0.36 and Ledger 9 (events and cross-contract calls), constructors, token rules; verified auto-fix; pull-request review in the Action; Radar (a source-free scan of 329 Preprod contracts); MCP server and VS Code extension; leak zoo from 5 pairs to 11.
+- **Engine:** Compact 0.36 and Ledger 9 (events and cross-contract calls), constructors, token rules; verified auto-fix; pull-request review in the Action; Radar (a source-free scan of 329 Preprod contracts); MCP server and VS Code extension; leak zoo from 5 pairs to 13. Release [v1.2.0](https://github.com/RohanGlitched/tell/releases/tag/v1.2.0) (November 29): one-line fixes that reuse a contract's own salt witness, `<=`/`>=` bounds, `exclude` in `tell.json`, two more zoo pairs.
 - **Outreach:** 11 team issues + 1 upstream issue + 1 upstream PR. Each team issue says only that the scanner found something and asks where to send the details (the first version named the file and the kind of finding; we edited that out the same day). No team has replied, and none has changed the flagged code (survey re-run, November 29). Leaks fixed: 0 of 12 (the PR is not a leak).
-- **Upstream:** on November 7 we opened [midnight-examples#90](https://github.com/midnightntwrk/midnight-examples/issues/90) (the election example ties each revealed vote to the voter's registration key), submitted README pull request [#92](https://github.com/midnightntwrk/midnight-examples/pull/92) and signed the CLA. On November 10 the maintainer, nstanford5, wrote on #92: "once you add verified signatures for commits I'll be happy to get this merged". On November 13 he closed #92: "Election has been reworked and replaced by Voting". On November 18 he closed #90 as not planned: "This example was retired". Tell scans the new [`examples/voting/contract/voting.compact`](https://github.com/midnightntwrk/midnight-examples/blob/4c4614c/examples/voting/contract/voting.compact) (commit `4c4614c`, November 27) at grade A: ballots are keyed by a separate one-time hash, so the link we reported is gone. We do not claim our report caused the change.
+- **Upstream:** on November 7 we opened [midnight-examples#90](https://github.com/midnightntwrk/midnight-examples/issues/90) (the election example ties each revealed vote to the voter's registration key), submitted README pull request [#92](https://github.com/midnightntwrk/midnight-examples/pull/92) and signed the CLA. On November 10 the maintainer, nstanford5, wrote on #92: "once you add verified signatures for commits I'll be happy to get this merged". On November 13 nstanford5 closed #92: "Election has been reworked and replaced by Voting". On November 18 nstanford5 closed #90 as not planned: "This example was retired". Tell scans the new [`examples/voting/contract/voting.compact`](https://github.com/midnightntwrk/midnight-examples/blob/4c4614c/examples/voting/contract/voting.compact) (commit `4c4614c`, November 27) at grade A: ballots are keyed by a separate one-time hash, so the link we reported is gone. We do not claim our report caused the change.
 - **Business:** who pays and why now, with sources and an honest ceiling ([docs/business.md](docs/business.md)); pilot talks requested with two audit firms on November 7, no reply as of November 29; no revenue yet. Applied to the Aliit fellowship on November 7; no decision has been published.
 - **Survey re-run, November 29:** the same 111 repositories on their latest commits, 96 projects, 281 contracts, grades A 42, B 35, C 18, F 1, 19 projects at medium or worse ([`web/data/survey-rerun.json`](web/data/survey-rerun.json); the first run, October 11 with the Wave 2 engine, found 15).
 
@@ -86,9 +87,9 @@ Every ballot register and vote transaction is in [`chain/deployments-preprod.jso
   ```
 
 - **In CI, with pull-request review:** `uses: RohanGlitched/tell@v1`. Findings go to code scanning on the line that leaks; on a pull request Tell comments on the changed lines with the bits revealed and a one-click suggestion for the verified fix. See it on [#1](https://github.com/RohanGlitched/tell/pull/1); inputs and permissions in [docs/action.md](docs/action.md).
-- **In VS Code and coding agents:** the [extension](vscode) ([`tell-vscode.vsix`](https://github.com/RohanGlitched/tell/releases/download/v1.1.0/tell-vscode.vsix), v1.1.0 release) and the [MCP server](mcp).
+- **In VS Code and coding agents:** the [extension](vscode) ([`tell-vscode-1.2.0.vsix`](https://github.com/RohanGlitched/tell/releases/download/v1.2.0/tell-vscode-1.2.0.vsix), v1.2.0 release) and the [MCP server](mcp).
 
-Everything else (JSON output, `--fix-dry-run`, `tell:allow` comments, the `tell.json` policy file, MCP setup): [docs/usage.md](docs/usage.md).
+Everything else (JSON output, `--fix-dry-run`, `tell:allow` comments, the `tell.json` policy file and its `exclude` list, MCP setup): [docs/usage.md](docs/usage.md).
 
 ## How it works
 
@@ -115,15 +116,15 @@ npm run test:all                      # everything below, in order
 
 | Workspace | Test files | Tests | What |
 |---|---|---|---|
-| `engine` | 4 | 257 | precision, fixer, policy file, pull-request review |
-| `zoo` | 5 | 28 | 22 attack tests that read secrets back from public data, 6 that re-run them on Tell's fixes |
+| `engine` | 4 | 281 | precision, fixer, policy file and its exclude list, pull-request review |
+| `zoo` | 6 | 35 | 26 attack tests that read secrets back from public data, 9 that re-run them on Tell's fixes |
 | `desk` | 1 | 40 | lifecycle, rejections, an attacker who reads only public data |
-| `mcp` | 1 | 40 | an MCP client calls every tool against the zoo |
+| `mcp` | 1 | 41 | an MCP client calls every tool against the zoo |
 | `vscode` | 2 | 24 | including the packaged bundle and the real compiler |
 | `radar` | 3 | 18 | offline, from a cached Preprod snapshot |
-| **Total** | 16 | **407** | |
+| **Total** | 17 | **439** | |
 
-All 407 pass in the last CI run on `main` ([`8173846`](https://github.com/RohanGlitched/tell/commit/8173846), November 29). Run without `npm run package -w vscode`, the bundle test is skipped: 406 pass, 1 skipped.
+All 439 pass, none skipped, in the last CI run on `main` ([`477d4b3`](https://github.com/RohanGlitched/tell/commit/477d4b3), November 29, [16 of 16 jobs](https://github.com/RohanGlitched/tell/actions/runs/46270806517)). Run without `npm run package -w vscode`, the bundle test is skipped: 438 pass, 1 skipped.
 
 **CI** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) has 16 jobs: the suites above; the zoo checked contract by contract under six compilers (0.30.0, 0.31.1, 0.34.0, 0.35.0, 0.36.0, 0.36.1); Desk compiled and tested under three (0.35.0, 0.36.0, 0.36.1, [`desk/compat`](desk/compat)); Desk's proving keys and offline dry run; the Action scanning the zoo and Desk (every leaky contract must fail at medium, every fixed one pass, Desk must grade A); the website built and its Playwright browser and API tests run against `next start` (27 pass); and the compiler-install fallback ([`install-compact.sh`](.github/scripts/install-compact.sh)). A daily workflow ([`smoke.yml`](.github/workflows/smoke.yml)) reads the live site's Preprod APIs: 6 of 6 votes from the leaky ballot, 0 of 6 from the fixed one, and Tell Desk's state decoding. A scheduled failure opens or updates one GitHub issue labelled `smoke`.
 

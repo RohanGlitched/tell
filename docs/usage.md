@@ -18,7 +18,7 @@ npx tsx engine/src/cli.ts path/to/contracts --fix-dry-run        # verified fixe
 npx tsx engine/src/cli.ts path/to/contracts --fix                # apply them and scan again
 ```
 
-On the leaky ballot from the zoo, `--fix` wraps the stored hash in a `persistentCommit` with a fresh nonce from a new witness (`persistentCommit(choiceHash(c), ballotsNonce())`) and the grade goes from F to B; the vault goes from F to A (checked in [`engine/test/fix.test.ts`](../engine/test/fix.test.ts)). Each of the five original leaky zoo contracts gets a verified fix, and the zoo's attacks recover nothing from the patched contracts ([`zoo/test/autofix.test.ts`](../zoo/test/autofix.test.ts)). Where no rewrite is safe (a wallet key used as an identity, a token amount), Tell says so and gives the manual fix.
+On the leaky ballot from the zoo, `--fix` wraps the stored hash in a `persistentCommit` with a fresh nonce from a new witness named after the field (`persistentCommit<Bytes<32>>(choiceHash(c), ballotsNonce())`, plus `witness ballotsNonce(): Bytes<32>;`) and the grade goes from F to B. When the contract already declares a salt witness that nothing calls, or one named for the same field, Tell reuses it instead of adding one, so the fix is a single line; on the demo ballot in pull request [#1](https://github.com/RohanGlitched/tell/pull/1) it is `ballots.insert(tag, disclose(persistentCommit<Bytes<32>>(choiceHash(c), ballotSalt())));`. The vault goes from F to A the vault goes from F to A (checked in [`engine/test/fix.test.ts`](../engine/test/fix.test.ts)). Each of the five original leaky zoo contracts gets a verified fix, and the zoo's attacks recover nothing from the patched contracts ([`zoo/test/autofix.test.ts`](../zoo/test/autofix.test.ts)). Where no rewrite is safe (a wallet key used as an identity, a token amount), Tell says so and gives the manual fix.
 
 ## In CI, with pull-request review
 
@@ -70,7 +70,8 @@ Tell guesses intent from shape and names. Where you know better, say so once in 
   "witnesses": { "deviceKey": "secret", "now": "public" },
   "arguments": { "vote.choice": "secret" },
   "circuits": { "enroll": { "once": true }, "check": { "caller": "identified" } },
-  "intended": [{ "kind": "published", "field": "winner", "reason": "the draw result is public" }]
+  "intended": [{ "kind": "published", "field": "winner", "reason": "the draw result is public" }],
+  "exclude": ["test/fixtures/**", "examples/**/*-leaky*"]
 }
 ```
 
@@ -78,3 +79,4 @@ Tell guesses intent from shape and names. Where you know better, say so once in 
 - `once`: each holder runs the circuit once (an enrolment), so the tag it stores does not line up repeated actions.
 - `caller`: `identified` when transactions can be tied to their sender outside the circuit; branches and membership lookups then rate as for an identified caller. The default, `anonymous`, is what Midnight gives by itself (see Limits).
 - `intended`: findings that match are kept in the JSON and SARIF, marked suppressed with the reason. `files` holds per-file overrides. A typo is an error, never a silent no-op.
+- `exclude`: globs of contracts a directory scan leaves out, such as deliberately leaky examples and test fixtures. Paths are relative to the `tell.json`; `*` matches within a folder, `**` any number of folders, `?` one character. The CLI (`tell .`), the Action, the MCP server and the website's repository scan and badge all honour it, and the CLI prints how many contracts it left out and which file excluded them. A contract named directly (`tell path/to/file.compact`) is still scanned, and `--no-policy` turns the list off. Tell's own [`tell.json`](../tell.json) excludes its leaky zoo contracts, the benchmark cases and the engine's test fixtures, so the repository's badge grades its real contracts.

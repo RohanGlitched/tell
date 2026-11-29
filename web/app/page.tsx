@@ -187,7 +187,7 @@ export default function Home() {
                   <span className="inline-block w-6 text-[var(--faint)]">3</span>ballots.insert(tag, <mark className="rounded-[2px] bg-[var(--marker-soft)] px-1 text-[var(--marker-ink)]">hash(choice()), {critical?.bits ?? 2} bits</mark>)
                 </li>
               </ol>
-              <h4 className="mb-2.5 mt-5 text-[13px] font-semibold text-[var(--graphite)]">{verified ? 'The fix Tell wrote and verified' : 'The fix, from the leak zoo'}</h4>
+              <h4 className="mb-2.5 mt-5 text-[13px] font-semibold text-[var(--graphite)]">{verified ? 'The fix Tell wrote and verified' : 'The fix Tell writes'}</h4>
               <div className="diff">
                 {verified ? (
                   verified.lines.map((l, i) => (
@@ -197,9 +197,9 @@ export default function Home() {
                   ))
                 ) : (
                   <>
-                    <div className="l add">+ witness ballotSalt(): Bytes&lt;32&gt;;</div>
+                    <div className="l add">+ witness ballotsNonce(): Bytes&lt;32&gt;;</div>
                     <div className="l del">- ballots.insert(tag, disclose(choiceHash(c)));</div>
-                    <div className="l add">+ ballots.insert(tag, disclose(persistentCommit&lt;Uint&lt;8&gt;&gt;(c, ballotSalt())));</div>
+                    <div className="l add">+ ballots.insert(tag, disclose(persistentCommit&lt;Bytes&lt;32&gt;&gt;(choiceHash(c), ballotsNonce())));</div>
                   </>
                 )}
               </div>

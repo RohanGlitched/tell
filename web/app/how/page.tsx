@@ -64,6 +64,7 @@ const QUIET = [
 ];
 
 const CHANGELOG = [
+  ['2026-11-29', 'Release v1.2.0 (github.com/RohanGlitched/tell/releases/tag/v1.2.0): fixes reuse a salt witness the contract already declares, so a pull-request fix can be one committed line; new nonce witnesses are named after their field; bounds from <=, >= and negations; a branch whose outcome is filed under a public id rates medium; an exclude list in tell.json, honoured by the CLI, the Action, the MCP server and this site’s repository scan and badge; two more zoo pairs (13). uses: RohanGlitched/tell@v1 points at it.'],
   ['2026-11-29', 'Final survey re-run: the same 111 repositories on their latest commits, 96 projects, 281 contracts, grades A 42, B 35, C 18, F 1, 19 projects at medium or worse. None of the 11 notified teams has changed the flagged code.'],
   ['2026-11-29', 'Incident fixed. From about November 9, Preprod (now on Ledger 9) served contract state in a new format, contract-state[v8], that /live and /desk could not decode, and the daily smoke check went red every day. Commit a7aa608 reads the state straight from the indexer and decodes it with compact-runtime 0.21; no contract was redeployed. The check is green again, and a scheduled failure now opens or updates a GitHub issue.'],
   ['2026-11-29', 'Compact 0.36.1 added to CI: the zoo on six compilers (0.30.0, 0.31.1, 0.34.0, 0.35.0, 0.36.0, 0.36.1) and Desk on three, 16 jobs.'],

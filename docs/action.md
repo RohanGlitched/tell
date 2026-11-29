@@ -57,7 +57,7 @@ The comments are posted with the workflow's own `GITHUB_TOKEN` (the `github-toke
 | `comment` | `true` | on pull requests, post review comments on changed lines |
 | `suggest-fixes` | `true` | work out verified fixes and offer them in comments and the summary |
 | `comment-on` | `medium` | lowest severity that gets an inline comment |
-| `policy` | (empty) | a policy file with declared intent (see the README's "Declared intent" section); empty uses the nearest `tell.json` or `.tellrc.json` above each contract, `none` ignores them |
+| `policy` | (empty) | a policy file with declared intent ([Declared intent](usage.md#declared-intent-telljson)); empty uses the nearest `tell.json` or `.tellrc.json` above each contract, `none` ignores them. Its `exclude` globs leave contracts out of the scan, for example `"exclude": ["test/fixtures/**", "examples/**/*-leaky*"]` |
 | `github-token` | `${{ github.token }}` | token for the comments |
 
 Outputs: `sarif` (path of the SARIF file) and `results` (path of the JSON results, with the fixes when `suggest-fixes` is on).
@@ -70,22 +70,23 @@ One review comment per finding at `comment-on` or worse that sits on a line the 
 - what is revealed, in bits: "2 bits of `choice` (Uint<8>); at most 4 guesses recover it", "all 256 bits of `secretKey`", "1 bit about `amount` per call";
 - the fix. When Tell has a verified patch and every line it changes is inside the pull request's diff (up to 15 lines), the patch is a GitHub suggestion covering exactly those lines, so **Commit suggestion** applies it. Otherwise the patch is shown as a diff in a collapsed block. Where no rewrite is safe, the comment gives the manual fix in words.
 
-A comment on the board contract from the leak zoo looks like this:
+The comment Tell posted on the demo ballot in [#1](https://github.com/RohanGlitched/tell/pull/1) (the contract declares a `ballotSalt` witness that the leaky line stopped using, so the fix reuses it and is one line, applied with **Commit suggestion**):
 
 ````markdown
-**Tell · medium · same tag on every action** in `post` (`authors` insert)
+**Tell · critical · guessable hash** in `vote` (`ballots` insert)
 
-every `post` stores the same tag derived from memberKey(). **Revealed:** no bits of `memberKey`
-itself, but every action by the same holder carries the same value.
+choice() is hidden behind a persistentHash anyone can reverse. **Revealed:** 2 bits of `choice`
+(Uint<8>); at most 4 guesses recover it.
 
-**Verified fix:** store a one-time tag, hash(domain, secret, entry key), instead of the same tag
-on every entry. Compiles with Compact 0.31.1, finding gone, grade C → B.
+**Verified fix:** store a commitment with a fresh nonce instead of the guessable persistentHash.
+Compiles with Compact 0.31.1, finding gone, grade F → B.
 
 ```suggestion
-  authors.insert(n, disclose(persistentHash<Vector<3, Bytes<32>>>([pad(32, "board-leaky:authors"), memberKey(), (n as Field) as Bytes<32>])));
+  ballots.insert(tag, disclose(persistentCommit<Bytes<32>>(choiceHash(c), ballotSalt())));
 ```
-- `members.member` still receives the same tag in every `post` transcript, so the transactions
-  themselves stay linkable. To make them unlinkable too, prove membership with a Merkle path ...
+
+- Uses the `ballotSalt` witness the contract already declares. Off-chain it must return 32 fresh
+  random bytes on every call, kept in private state with the value ...
 ````
 
 Findings on lines the pull request does not touch are not commented inline; they are counted in the job summary and appear in code scanning.
@@ -117,7 +118,7 @@ Otherwise the comment says the rewrite was tried and rejected, and gives the man
 
 | Finding | Rewrite | Notes |
 |---|---|---|
-| guessable hash | `disclose(hash(x))` becomes `disclose(persistentCommit<Bytes<32>>(hash(x), xNonce()))`, with a new `witness xNonce(): Bytes<32>;` | the DApp must return 32 fresh random bytes for the nonce on every call and keep them to open the commitment later |
+| guessable hash | `disclose(hash(x))` becomes `disclose(persistentCommit<Bytes<32>>(hash(x), fieldNonce()))`, with a new `witness fieldNonce(): Bytes<32>;` named after the ledger field (`ballotsNonce` for `ballots`). A salt witness the contract already declares is reused when nothing calls it or it is named for the same field (`ballotSalt` for `ballots`), so the fix is one line: on [#1](https://github.com/RohanGlitched/tell/pull/1), `ballots.insert(tag, disclose(persistentCommit<Bytes<32>>(choiceHash(c), ballotSalt())));` | the DApp must return 32 fresh random bytes for the nonce on every call and keep them to open the commitment later |
 | secret key in the clear | `owner = disclose(sk)` becomes `owner = disclose(persistentHash<Vector<2, Bytes<32>>>([pad(32, "<file>:<field>"), sk]))`; every `owner == …sk…` check in the contract is hashed the same way | off-chain code that reads the field gets the hash |
 | same tag on every action | a Map entry's tag becomes `persistentHash([domain, secret, entry key])`, different per entry; elsewhere a commitment with a fresh nonce | other operations that still read the same tag (a membership check) are named in the comment |
 | secret-dependent branch | `if (disclose(c)) { A } else { B }` becomes `assert(c, …); A` | changes behaviour: calls on the other path are rejected. Not offered inside loops |

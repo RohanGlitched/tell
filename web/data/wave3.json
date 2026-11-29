@@ -159,7 +159,7 @@
       "judged": "Simulation and test files, tests pass, stable under basic use",
       "changes": [
         { "text": "Browser tests (Playwright) for the scanner, share links, the badge route and the new pages", "status": "done", "href": "https://github.com/RohanGlitched/tell/tree/main/web/e2e" },
-        { "text": "Attack tests for the new zoo pairs: raffle, faucet, deposit, Ledger 9 poll", "status": "done", "href": "/zoo" },
+        { "text": "Attack tests for the eight new zoo pairs: raffle, faucet, deposit, members' club, keyring, card room, inspection record and the Ledger 9 poll ({tests.zoo.attack} attack tests in all)", "status": "done", "href": "/zoo" },
         { "text": "Contract tests for Tell Desk", "status": "done", "href": "https://github.com/RohanGlitched/tell/tree/main/desk/test" },
         { "text": "CI: 16 jobs on the last run (November 29), the zoo checked under six compilers (0.30.0 to 0.36.1) and Desk under three; all {tests.total} unit and contract tests pass, plus the browser and API tests; one command runs them all: npm run test:all", "status": "done", "href": "https://github.com/RohanGlitched/tell/actions/workflows/ci.yml" }
       ]
@@ -275,12 +275,12 @@
       },
       {
         "date": "2026-11-13",
-        "text": "He closed #92: “Election has been reworked and replaced by Voting”.",
+        "text": "nstanford5 closed #92: “Election has been reworked and replaced by Voting”.",
         "href": "https://github.com/midnightntwrk/midnight-examples/pull/92"
       },
       {
         "date": "2026-11-18",
-        "text": "He closed #90 as not planned: “This example was retired”.",
+        "text": "nstanford5 closed #90 as not planned: “This example was retired”.",
         "href": "https://github.com/midnightntwrk/midnight-examples/issues/90"
       },
       {
@@ -319,6 +319,13 @@
       "title": "Final survey re-run",
       "text": "The same 111 repositories on their latest commits: 96 projects, 281 contracts, A 42, B 35, C 18, F 1, 19 projects at medium or worse. None of the 11 notified teams has changed the flagged code.",
       "href": "/adoption#rerun"
+    },
+    {
+      "date": "2026-11-29",
+      "kind": "shipped",
+      "title": "Release v1.2.0",
+      "text": "The final Wave 3 release. Fixes reuse a salt witness the contract already declares, so the fix on pull request #1 is one line you commit with one click: ballots.insert(tag, disclose(persistentCommit<Bytes<32>>(choiceHash(c), ballotSalt()))). Bounds are read from <=, >= and negations; a branch whose outcome is filed under a public id the call names rates medium; tell.json gains an exclude list, so Tell's own badge grades its real contracts (B); the leak zoo has 13 pairs. 439 tests, none skipped, and uses: RohanGlitched/tell@v1 now points at this release.",
+      "href": "https://github.com/RohanGlitched/tell/releases/tag/v1.2.0"
     }
   ]
 }
