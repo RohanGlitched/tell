@@ -4,8 +4,7 @@
 // Reads the two demo ballots' public state from a Midnight indexer and
 // runs the attack Tell predicts: hash the four candidates, match the ballots.
 
-import { setNetworkId } from '@midnight-ntwrk/midnight-js-network-id';
-import { indexerPublicDataProvider } from '@midnight-ntwrk/midnight-js-indexer-public-data-provider';
+import { ContractState } from '@midnight-ntwrk/compact-runtime';
 import deployments from '@/data/deployments.json';
 import type { NetworkName } from './networks';
 import * as Leaky from './contracts/ballot-leaky/contract/index.js';
@@ -23,6 +22,25 @@ export function indexer(): [string, string] {
   const q = `?project_id=${encodeURIComponent(key)}`;
   return [`https://midnight-preprod.blockfrost.io/api/v0${q}`, `wss://midnight-preprod.blockfrost.io/api/v0/ws${q}`];
 }
+// A contract's current public state, straight from the indexer's GraphQL API. Preprod runs Ledger 9
+// and serves state as `midnight:contract-state[v8]`; compact-runtime 0.21 decodes it, and the
+// contract code in lib/contracts is compiled for that runtime (scripts/readers.mjs).
+export async function contractState(address: string): Promise<ContractState | null> {
+  const r = await fetch(indexer()[0], {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ query: 'query ($address: HexEncoded!) { contractAction(address: $address) { state } }', variables: { address } }),
+    signal: AbortSignal.timeout(20_000),
+    cache: 'no-store',
+  });
+  // The URL carries the project id: report the status only.
+  if (!r.ok) throw new Error(`indexer answered ${r.status}`);
+  const body = (await r.json()) as { data?: { contractAction?: { state?: string } | null }; errors?: { message?: string }[] };
+  if (body.errors?.length) throw new Error(`indexer error: ${body.errors[0]?.message ?? 'unknown'}`);
+  const state = body.data?.contractAction?.state;
+  return state ? ContractState.deserialize(Buffer.from(state, 'hex')) : null;
+}
+
 const CANDIDATES = ['Asha', 'Bilal', 'Chen', 'Dara'];
 const hex = (b: Uint8Array) => Buffer.from(b).toString('hex');
 
@@ -40,8 +58,6 @@ let cache: { at: number; data: LiveResponse } | null = null;
 
 export async function readLive(): Promise<LiveResponse> {
   if (cache && Date.now() - cache.at < 15_000) return cache.data;
-  setNetworkId(NETWORK);
-  const pdp = indexerPublicDataProvider(...indexer());
   const table = new Map([0n, 1n, 2n, 3n].map((c) => [hex(Leaky.pureCircuits.choiceHash(c)), CANDIDATES[Number(c)]]));
   const ballots: LiveBallot[] = [];
   for (const [name, mod] of [
@@ -50,7 +66,7 @@ export async function readLive(): Promise<LiveResponse> {
   ] as const) {
     const dep = DEP.contracts?.[name];
     if (!dep) continue;
-    const st = await pdp.queryContractState(dep.address);
+    const st = await contractState(dep.address);
     if (!st) throw new Error(`no contract state at ${dep.address}`);
     const l = mod.ledger(st.data);
     const rows = [...(l.ballots as Iterable<[Uint8Array, Uint8Array]>)].map(([t, v]) => ({ tag: hex(t), value: hex(v), recovered: table.get(hex(v)) ?? null }));

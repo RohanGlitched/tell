@@ -2,13 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Server-side reads of Tell Desk's public state for /api/desk, the same way lib/live.ts reads
-// the ballots: an indexer public-data provider, then desk's own public-state reader
+// the ballots: the contract state from the indexer, then desk's own public-state reader
 // (desk/src/view.ts, copied to vendor/desk). No keys, no private state.
 
-import { setNetworkId } from '@midnight-ntwrk/midnight-js-network-id';
-import { indexerPublicDataProvider } from '@midnight-ntwrk/midnight-js-indexer-public-data-provider';
 import deployment from '@/data/desk-deployment.json';
-import { indexer, NETWORK } from './live';
+import { contractState, NETWORK } from './live';
 import { codeHashOfState, gradeFor, readDesk as readView, selfGradesFor, type DeskView, type GradeView } from '@/vendor/desk/view';
 import { pureCircuits } from '@/vendor/desk/contract';
 import { fromHex, projectId, toHex } from '@/vendor/desk/codec';
@@ -65,17 +63,12 @@ const knownRepos = () =>
     [...new Set([...(DEP.maintainers?.repos ?? []), ...(DEP.grades ?? []).flatMap((g) => (g.repo ? [g.repo] : []))])].map(async (r) => [toHex(await projectId(r)), r] as const),
   ).then((xs) => new Map(xs)));
 
-function provider() {
-  setNetworkId(NETWORK);
-  return indexerPublicDataProvider(...indexer());
-}
-
 async function deskState() {
   const address = DEP.address;
   if (!address) throw new NotDeployed('Tell Desk is not deployed yet');
   // The reader here is version 2's; a version 1 record (no `version`) points at a contract it cannot decode.
   if (DEP.version !== 2) throw new NotDeployed('Tell Desk version 2 is not deployed yet');
-  const st = await provider().queryContractState(address);
+  const st = await contractState(address);
   if (!st) throw new Error(`no contract state at ${address}`);
   return { address, st };
 }
@@ -121,8 +114,7 @@ export async function readDesk(): Promise<DeskResponse> {
 // `grade` is Tell's attestation; `selfReports` lists every project's own claim for that code, each
 // naming the project that made it (the same code can ship in several projects).
 export async function gradeOfAddress(address: string): Promise<{ address: string; codeHash: string; grade: DeskGrade | null; selfReports: DeskGrade[] }> {
-  const pdp = provider();
-  const target = await pdp.queryContractState(address);
+  const target = await contractState(address);
   if (!target) throw new UserFacing('No contract at that address on this network.');
   const hash = await codeHashOfState(target as never);
   const { st } = await deskState();

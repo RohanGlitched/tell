@@ -1,5 +1,5 @@
 import * as __compactRuntime from '@midnight-ntwrk/compact-runtime';
-__compactRuntime.checkRuntimeVersion('0.16.0');
+__compactRuntime.checkRuntimeVersion('0.21.0');
 
 export var Status;
 (function (Status) {
@@ -212,6 +212,57 @@ class _ContractAddress_0 {
 
 const _descriptor_23 = new _ContractAddress_0();
 
+class _UserAddress_0 {
+  alignment() {
+    return _descriptor_0.alignment();
+  }
+  fromValue(value_0) {
+    return {
+      bytes: _descriptor_0.fromValue(value_0)
+    }
+  }
+  toValue(value_0) {
+    return _descriptor_0.toValue(value_0.bytes);
+  }
+}
+
+const _descriptor_24 = new _UserAddress_0();
+
+class _Either_1 {
+  alignment() {
+    return _descriptor_4.alignment().concat(_descriptor_23.alignment().concat(_descriptor_24.alignment()));
+  }
+  fromValue(value_0) {
+    return {
+      is_left: _descriptor_4.fromValue(value_0),
+      left: _descriptor_23.fromValue(value_0),
+      right: _descriptor_24.fromValue(value_0)
+    }
+  }
+  toValue(value_0) {
+    return _descriptor_4.toValue(value_0.is_left).concat(_descriptor_23.toValue(value_0.left).concat(_descriptor_24.toValue(value_0.right)));
+  }
+}
+
+const _descriptor_25 = new _Either_1();
+
+class _Maybe_0 {
+  alignment() {
+    return _descriptor_4.alignment().concat(_descriptor_25.alignment());
+  }
+  fromValue(value_0) {
+    return {
+      is_some: _descriptor_4.fromValue(value_0),
+      value: _descriptor_25.fromValue(value_0)
+    }
+  }
+  toValue(value_0) {
+    return _descriptor_4.toValue(value_0.is_some).concat(_descriptor_25.toValue(value_0.value));
+  }
+}
+
+const _descriptor_26 = new _Maybe_0();
+
 export class Contract {
   witnesses;
   constructor(...args_0) {
@@ -242,31 +293,31 @@ export class Contract {
     }
     this.witnesses = witnesses_0;
     this.circuits = {
-      sealOf(context, ...args_1) {
+      async sealOf(context, ...args_1) {
         return { result: pureCircuits.sealOf(...args_1), context };
       },
-      researcherTag(context, ...args_1) {
+      async researcherTag(context, ...args_1) {
         return { result: pureCircuits.researcherTag(...args_1), context };
       },
-      maintainerKey(context, ...args_1) {
+      async maintainerKey(context, ...args_1) {
         return { result: pureCircuits.maintainerKey(...args_1), context };
       },
-      maintainerLeaf(context, ...args_1) {
+      async maintainerLeaf(context, ...args_1) {
         return { result: pureCircuits.maintainerLeaf(...args_1), context };
       },
-      attesterKey(context, ...args_1) {
+      async attesterKey(context, ...args_1) {
         return { result: pureCircuits.attesterKey(...args_1), context };
       },
-      selfGradeKey(context, ...args_1) {
+      async selfGradeKey(context, ...args_1) {
         return { result: pureCircuits.selfGradeKey(...args_1), context };
       },
-      seal: (...args_1) => {
+      seal: async (...args_1) => {
         if (args_1.length !== 2) {
           throw new __compactRuntime.CompactError(`seal: expected 2 arguments (as invoked from Typescript), received ${args_1.length}`);
         }
         const contextOrig_0 = args_1[0];
         const now_0 = args_1[1];
-        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
+        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.callContext.currentQueryContext != undefined)) {
           __compactRuntime.typeError('seal',
                                      'argument 1 (as invoked from Typescript)',
                                      'desk.compact line 170 char 1',
@@ -280,7 +331,7 @@ export class Contract {
                                      'Uint<0..18446744073709551616>',
                                      now_0)
         }
-        const context = { ...contextOrig_0, gasCost: __compactRuntime.emptyRunningCost() };
+        const context = __compactRuntime.copyCircuitContext(contextOrig_0);
         const partialProofData = {
           input: {
             value: _descriptor_3.toValue(now_0),
@@ -290,18 +341,19 @@ export class Contract {
           publicTranscript: [],
           privateTranscriptOutputs: []
         };
-        const result_0 = this._seal_0(context, partialProofData, now_0);
+        const result_0 = await this._seal_0(context, partialProofData, now_0);
         partialProofData.output = { value: _descriptor_0.toValue(result_0), alignment: _descriptor_0.alignment() };
-        return { result: result_0, context: context, proofData: partialProofData, gasCost: context.gasCost };
+        __compactRuntime.finalizeCallProofData(context, partialProofData);
+        return { result: result_0, context: context, gasCost: context.callContext.currentGasCost };
       },
-      acknowledge: (...args_1) => {
+      acknowledge: async (...args_1) => {
         if (args_1.length !== 3) {
           throw new __compactRuntime.CompactError(`acknowledge: expected 3 arguments (as invoked from Typescript), received ${args_1.length}`);
         }
         const contextOrig_0 = args_1[0];
         const id_0 = args_1[1];
         const now_0 = args_1[2];
-        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
+        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.callContext.currentQueryContext != undefined)) {
           __compactRuntime.typeError('acknowledge',
                                      'argument 1 (as invoked from Typescript)',
                                      'desk.compact line 186 char 1',
@@ -322,7 +374,7 @@ export class Contract {
                                      'Uint<0..18446744073709551616>',
                                      now_0)
         }
-        const context = { ...contextOrig_0, gasCost: __compactRuntime.emptyRunningCost() };
+        const context = __compactRuntime.copyCircuitContext(contextOrig_0);
         const partialProofData = {
           input: {
             value: _descriptor_0.toValue(id_0).concat(_descriptor_3.toValue(now_0)),
@@ -332,21 +384,22 @@ export class Contract {
           publicTranscript: [],
           privateTranscriptOutputs: []
         };
-        const result_0 = this._acknowledge_0(context,
-                                             partialProofData,
-                                             id_0,
-                                             now_0);
+        const result_0 = await this._acknowledge_0(context,
+                                                   partialProofData,
+                                                   id_0,
+                                                   now_0);
         partialProofData.output = { value: [], alignment: [] };
-        return { result: result_0, context: context, proofData: partialProofData, gasCost: context.gasCost };
+        __compactRuntime.finalizeCallProofData(context, partialProofData);
+        return { result: result_0, context: context, gasCost: context.callContext.currentGasCost };
       },
-      markFixed: (...args_1) => {
+      markFixed: async (...args_1) => {
         if (args_1.length !== 3) {
           throw new __compactRuntime.CompactError(`markFixed: expected 3 arguments (as invoked from Typescript), received ${args_1.length}`);
         }
         const contextOrig_0 = args_1[0];
         const id_0 = args_1[1];
         const now_0 = args_1[2];
-        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
+        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.callContext.currentQueryContext != undefined)) {
           __compactRuntime.typeError('markFixed',
                                      'argument 1 (as invoked from Typescript)',
                                      'desk.compact line 197 char 1',
@@ -367,7 +420,7 @@ export class Contract {
                                      'Uint<0..18446744073709551616>',
                                      now_0)
         }
-        const context = { ...contextOrig_0, gasCost: __compactRuntime.emptyRunningCost() };
+        const context = __compactRuntime.copyCircuitContext(contextOrig_0);
         const partialProofData = {
           input: {
             value: _descriptor_0.toValue(id_0).concat(_descriptor_3.toValue(now_0)),
@@ -377,21 +430,22 @@ export class Contract {
           publicTranscript: [],
           privateTranscriptOutputs: []
         };
-        const result_0 = this._markFixed_0(context,
-                                           partialProofData,
-                                           id_0,
-                                           now_0);
+        const result_0 = await this._markFixed_0(context,
+                                                 partialProofData,
+                                                 id_0,
+                                                 now_0);
         partialProofData.output = { value: [], alignment: [] };
-        return { result: result_0, context: context, proofData: partialProofData, gasCost: context.gasCost };
+        __compactRuntime.finalizeCallProofData(context, partialProofData);
+        return { result: result_0, context: context, gasCost: context.callContext.currentGasCost };
       },
-      retract: (...args_1) => {
+      retract: async (...args_1) => {
         if (args_1.length !== 3) {
           throw new __compactRuntime.CompactError(`retract: expected 3 arguments (as invoked from Typescript), received ${args_1.length}`);
         }
         const contextOrig_0 = args_1[0];
         const id_0 = args_1[1];
         const now_0 = args_1[2];
-        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
+        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.callContext.currentQueryContext != undefined)) {
           __compactRuntime.typeError('retract',
                                      'argument 1 (as invoked from Typescript)',
                                      'desk.compact line 209 char 1',
@@ -412,7 +466,7 @@ export class Contract {
                                      'Uint<0..18446744073709551616>',
                                      now_0)
         }
-        const context = { ...contextOrig_0, gasCost: __compactRuntime.emptyRunningCost() };
+        const context = __compactRuntime.copyCircuitContext(contextOrig_0);
         const partialProofData = {
           input: {
             value: _descriptor_0.toValue(id_0).concat(_descriptor_3.toValue(now_0)),
@@ -422,18 +476,22 @@ export class Contract {
           publicTranscript: [],
           privateTranscriptOutputs: []
         };
-        const result_0 = this._retract_0(context, partialProofData, id_0, now_0);
+        const result_0 = await this._retract_0(context,
+                                               partialProofData,
+                                               id_0,
+                                               now_0);
         partialProofData.output = { value: [], alignment: [] };
-        return { result: result_0, context: context, proofData: partialProofData, gasCost: context.gasCost };
+        __compactRuntime.finalizeCallProofData(context, partialProofData);
+        return { result: result_0, context: context, gasCost: context.callContext.currentGasCost };
       },
-      reveal: (...args_1) => {
+      reveal: async (...args_1) => {
         if (args_1.length !== 3) {
           throw new __compactRuntime.CompactError(`reveal: expected 3 arguments (as invoked from Typescript), received ${args_1.length}`);
         }
         const contextOrig_0 = args_1[0];
         const id_0 = args_1[1];
         const opening_0 = args_1[2];
-        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
+        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.callContext.currentQueryContext != undefined)) {
           __compactRuntime.typeError('reveal',
                                      'argument 1 (as invoked from Typescript)',
                                      'desk.compact line 220 char 1',
@@ -454,7 +512,7 @@ export class Contract {
                                      'struct Opening<finding: struct Finding<digest: Bytes<32>, project: Bytes<32>>, nonce: Bytes<32>>',
                                      opening_0)
         }
-        const context = { ...contextOrig_0, gasCost: __compactRuntime.emptyRunningCost() };
+        const context = __compactRuntime.copyCircuitContext(contextOrig_0);
         const partialProofData = {
           input: {
             value: _descriptor_0.toValue(id_0).concat(_descriptor_9.toValue(opening_0)),
@@ -464,21 +522,22 @@ export class Contract {
           publicTranscript: [],
           privateTranscriptOutputs: []
         };
-        const result_0 = this._reveal_0(context,
-                                        partialProofData,
-                                        id_0,
-                                        opening_0);
+        const result_0 = await this._reveal_0(context,
+                                              partialProofData,
+                                              id_0,
+                                              opening_0);
         partialProofData.output = { value: [], alignment: [] };
-        return { result: result_0, context: context, proofData: partialProofData, gasCost: context.gasCost };
+        __compactRuntime.finalizeCallProofData(context, partialProofData);
+        return { result: result_0, context: context, gasCost: context.callContext.currentGasCost };
       },
-      registerMaintainer: (...args_1) => {
+      registerMaintainer: async (...args_1) => {
         if (args_1.length !== 3) {
           throw new __compactRuntime.CompactError(`registerMaintainer: expected 3 arguments (as invoked from Typescript), received ${args_1.length}`);
         }
         const contextOrig_0 = args_1[0];
         const pk_0 = args_1[1];
         const project_0 = args_1[2];
-        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
+        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.callContext.currentQueryContext != undefined)) {
           __compactRuntime.typeError('registerMaintainer',
                                      'argument 1 (as invoked from Typescript)',
                                      'desk.compact line 240 char 1',
@@ -499,7 +558,7 @@ export class Contract {
                                      'Bytes<32>',
                                      project_0)
         }
-        const context = { ...contextOrig_0, gasCost: __compactRuntime.emptyRunningCost() };
+        const context = __compactRuntime.copyCircuitContext(contextOrig_0);
         const partialProofData = {
           input: {
             value: _descriptor_0.toValue(pk_0).concat(_descriptor_0.toValue(project_0)),
@@ -509,14 +568,15 @@ export class Contract {
           publicTranscript: [],
           privateTranscriptOutputs: []
         };
-        const result_0 = this._registerMaintainer_0(context,
-                                                    partialProofData,
-                                                    pk_0,
-                                                    project_0);
+        const result_0 = await this._registerMaintainer_0(context,
+                                                          partialProofData,
+                                                          pk_0,
+                                                          project_0);
         partialProofData.output = { value: [], alignment: [] };
-        return { result: result_0, context: context, proofData: partialProofData, gasCost: context.gasCost };
+        __compactRuntime.finalizeCallProofData(context, partialProofData);
+        return { result: result_0, context: context, gasCost: context.callContext.currentGasCost };
       },
-      attest: (...args_1) => {
+      attest: async (...args_1) => {
         if (args_1.length !== 5) {
           throw new __compactRuntime.CompactError(`attest: expected 5 arguments (as invoked from Typescript), received ${args_1.length}`);
         }
@@ -525,7 +585,7 @@ export class Contract {
         const grade_0 = args_1[2];
         const rules_0 = args_1[3];
         const scan_0 = args_1[4];
-        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
+        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.callContext.currentQueryContext != undefined)) {
           __compactRuntime.typeError('attest',
                                      'argument 1 (as invoked from Typescript)',
                                      'desk.compact line 250 char 1',
@@ -560,7 +620,7 @@ export class Contract {
                                      'Uint<0..18446744073709551616>',
                                      scan_0)
         }
-        const context = { ...contextOrig_0, gasCost: __compactRuntime.emptyRunningCost() };
+        const context = __compactRuntime.copyCircuitContext(contextOrig_0);
         const partialProofData = {
           input: {
             value: _descriptor_0.toValue(codeHash_0).concat(_descriptor_1.toValue(grade_0).concat(_descriptor_2.toValue(rules_0).concat(_descriptor_3.toValue(scan_0)))),
@@ -570,22 +630,23 @@ export class Contract {
           publicTranscript: [],
           privateTranscriptOutputs: []
         };
-        const result_0 = this._attest_0(context,
-                                        partialProofData,
-                                        codeHash_0,
-                                        grade_0,
-                                        rules_0,
-                                        scan_0);
+        const result_0 = await this._attest_0(context,
+                                              partialProofData,
+                                              codeHash_0,
+                                              grade_0,
+                                              rules_0,
+                                              scan_0);
         partialProofData.output = { value: [], alignment: [] };
-        return { result: result_0, context: context, proofData: partialProofData, gasCost: context.gasCost };
+        __compactRuntime.finalizeCallProofData(context, partialProofData);
+        return { result: result_0, context: context, gasCost: context.callContext.currentGasCost };
       },
-      handOver: (...args_1) => {
+      handOver: async (...args_1) => {
         if (args_1.length !== 2) {
           throw new __compactRuntime.CompactError(`handOver: expected 2 arguments (as invoked from Typescript), received ${args_1.length}`);
         }
         const contextOrig_0 = args_1[0];
         const newAttesterHash_0 = args_1[1];
-        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
+        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.callContext.currentQueryContext != undefined)) {
           __compactRuntime.typeError('handOver',
                                      'argument 1 (as invoked from Typescript)',
                                      'desk.compact line 264 char 1',
@@ -599,7 +660,7 @@ export class Contract {
                                      'Bytes<32>',
                                      newAttesterHash_0)
         }
-        const context = { ...contextOrig_0, gasCost: __compactRuntime.emptyRunningCost() };
+        const context = __compactRuntime.copyCircuitContext(contextOrig_0);
         const partialProofData = {
           input: {
             value: _descriptor_0.toValue(newAttesterHash_0),
@@ -609,36 +670,38 @@ export class Contract {
           publicTranscript: [],
           privateTranscriptOutputs: []
         };
-        const result_0 = this._handOver_0(context,
-                                          partialProofData,
-                                          newAttesterHash_0);
+        const result_0 = await this._handOver_0(context,
+                                                partialProofData,
+                                                newAttesterHash_0);
         partialProofData.output = { value: [], alignment: [] };
-        return { result: result_0, context: context, proofData: partialProofData, gasCost: context.gasCost };
+        __compactRuntime.finalizeCallProofData(context, partialProofData);
+        return { result: result_0, context: context, gasCost: context.callContext.currentGasCost };
       },
-      acceptHandOver: (...args_1) => {
+      acceptHandOver: async (...args_1) => {
         if (args_1.length !== 1) {
           throw new __compactRuntime.CompactError(`acceptHandOver: expected 1 argument (as invoked from Typescript), received ${args_1.length}`);
         }
         const contextOrig_0 = args_1[0];
-        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
+        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.callContext.currentQueryContext != undefined)) {
           __compactRuntime.typeError('acceptHandOver',
                                      'argument 1 (as invoked from Typescript)',
                                      'desk.compact line 271 char 1',
                                      'CircuitContext',
                                      contextOrig_0)
         }
-        const context = { ...contextOrig_0, gasCost: __compactRuntime.emptyRunningCost() };
+        const context = __compactRuntime.copyCircuitContext(contextOrig_0);
         const partialProofData = {
           input: { value: [], alignment: [] },
           output: undefined,
           publicTranscript: [],
           privateTranscriptOutputs: []
         };
-        const result_0 = this._acceptHandOver_0(context, partialProofData);
+        const result_0 = await this._acceptHandOver_0(context, partialProofData);
         partialProofData.output = { value: [], alignment: [] };
-        return { result: result_0, context: context, proofData: partialProofData, gasCost: context.gasCost };
+        __compactRuntime.finalizeCallProofData(context, partialProofData);
+        return { result: result_0, context: context, gasCost: context.callContext.currentGasCost };
       },
-      selfGrade: (...args_1) => {
+      selfGrade: async (...args_1) => {
         if (args_1.length !== 6) {
           throw new __compactRuntime.CompactError(`selfGrade: expected 6 arguments (as invoked from Typescript), received ${args_1.length}`);
         }
@@ -648,7 +711,7 @@ export class Contract {
         const grade_0 = args_1[3];
         const rules_0 = args_1[4];
         const scan_0 = args_1[5];
-        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
+        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.callContext.currentQueryContext != undefined)) {
           __compactRuntime.typeError('selfGrade',
                                      'argument 1 (as invoked from Typescript)',
                                      'desk.compact line 284 char 1',
@@ -690,7 +753,7 @@ export class Contract {
                                      'Uint<0..18446744073709551616>',
                                      scan_0)
         }
-        const context = { ...contextOrig_0, gasCost: __compactRuntime.emptyRunningCost() };
+        const context = __compactRuntime.copyCircuitContext(contextOrig_0);
         const partialProofData = {
           input: {
             value: _descriptor_0.toValue(codeHash_0).concat(_descriptor_0.toValue(project_0).concat(_descriptor_1.toValue(grade_0).concat(_descriptor_2.toValue(rules_0).concat(_descriptor_3.toValue(scan_0))))),
@@ -700,15 +763,16 @@ export class Contract {
           publicTranscript: [],
           privateTranscriptOutputs: []
         };
-        const result_0 = this._selfGrade_0(context,
-                                           partialProofData,
-                                           codeHash_0,
-                                           project_0,
-                                           grade_0,
-                                           rules_0,
-                                           scan_0);
+        const result_0 = await this._selfGrade_0(context,
+                                                 partialProofData,
+                                                 codeHash_0,
+                                                 project_0,
+                                                 grade_0,
+                                                 rules_0,
+                                                 scan_0);
         partialProofData.output = { value: [], alignment: [] };
-        return { result: result_0, context: context, proofData: partialProofData, gasCost: context.gasCost };
+        __compactRuntime.finalizeCallProofData(context, partialProofData);
+        return { result: result_0, context: context, gasCost: context.callContext.currentGasCost };
       }
     };
     this.impureCircuits = {
@@ -736,7 +800,7 @@ export class Contract {
       selfGrade: this.circuits.selfGrade
     };
   }
-  initialState(...args_0) {
+  async initialState(...args_0) {
     if (args_0.length !== 3) {
       throw new __compactRuntime.CompactError(`Contract state constructor: expected 3 arguments (as invoked from Typescript), received ${args_0.length}`);
     }
@@ -792,7 +856,7 @@ export class Contract {
     state_0.setOperation('handOver', new __compactRuntime.ContractOperation());
     state_0.setOperation('acceptHandOver', new __compactRuntime.ContractOperation());
     state_0.setOperation('selfGrade', new __compactRuntime.ContractOperation());
-    const context = __compactRuntime.createCircuitContext(__compactRuntime.dummyContractAddress(), constructorContext_0.initialZswapLocalState.coinPublicKey, state_0.data, constructorContext_0.initialPrivateState);
+    const context = __compactRuntime.createCircuitContext({circuitId: 'constructor', contractAddress: __compactRuntime.dummyContractAddress(), coinPublicKeyOrZswapState: constructorContext_0.initialZswapLocalState.coinPublicKey, contractState: state_0.data, privateState: constructorContext_0.initialPrivateState});
     const partialProofData = {
       input: { value: [], alignment: [] },
       output: undefined,
@@ -947,11 +1011,11 @@ export class Contract {
                                                  value: __compactRuntime.StateValue.newCell({ value: _descriptor_3.toValue(embargoSeconds_0),
                                                                                               alignment: _descriptor_3.alignment() }).encode() } },
                                        { ins: { cached: false, n: 1 } }]);
-    state_0.data = new __compactRuntime.ChargedState(context.currentQueryContext.state.state);
+    state_0.data = new __compactRuntime.ChargedState(context.callContext.currentQueryContext.state.state);
     return {
       currentContractState: state_0,
-      currentPrivateState: context.currentPrivateState,
-      currentZswapLocalState: context.currentZswapLocalState
+      currentPrivateState: context.callContext.currentPrivateState,
+      currentZswapLocalState: context.callContext.currentZswapLocalState
     }
   }
   _merkleTreePathRoot_0(path_0) {
@@ -971,7 +1035,7 @@ export class Contract {
                     recursiveDigest_0;
     return this._transientHash_0([left_0, right_0]);
   }
-  _blockTimeLt_0(context, partialProofData, time_0) {
+  async _blockTimeLt_0(context, partialProofData, time_0) {
     return _descriptor_4.fromValue(__compactRuntime.queryLedgerState(context,
                                                                      partialProofData,
                                                                      [
@@ -989,8 +1053,8 @@ export class Contract {
                                                                       { popeq: { cached: true,
                                                                                  result: undefined } }]).value);
   }
-  _blockTimeGte_0(context, partialProofData, time_0) {
-    return !this._blockTimeLt_0(context, partialProofData, time_0);
+  async _blockTimeGte_0(context, partialProofData, time_0) {
+    return !await this._blockTimeLt_0(context, partialProofData, time_0);
   }
   _transientHash_0(value_0) {
     const result_0 = __compactRuntime.transientHash(_descriptor_20, value_0);
@@ -1019,9 +1083,9 @@ export class Contract {
     return result_0;
   }
   _researcherSecret_0(context, partialProofData) {
-    const witnessContext_0 = __compactRuntime.createWitnessContext(ledger(context.currentQueryContext.state), context.currentPrivateState, context.currentQueryContext.address);
+    const witnessContext_0 = __compactRuntime.createWitnessContext(ledger(context.callContext.currentQueryContext.state), context.callContext.currentPrivateState, context.callContext.currentQueryContext.address);
     const [nextPrivateState_0, result_0] = this.witnesses.researcherSecret(witnessContext_0);
-    context.currentPrivateState = nextPrivateState_0;
+    context.callContext.currentPrivateState = nextPrivateState_0;
     if (!(result_0.buffer instanceof ArrayBuffer && result_0.BYTES_PER_ELEMENT === 1 && result_0.length === 32)) {
       __compactRuntime.typeError('researcherSecret',
                                  'return value',
@@ -1036,9 +1100,9 @@ export class Contract {
     return result_0;
   }
   _maintainerSecret_0(context, partialProofData) {
-    const witnessContext_0 = __compactRuntime.createWitnessContext(ledger(context.currentQueryContext.state), context.currentPrivateState, context.currentQueryContext.address);
+    const witnessContext_0 = __compactRuntime.createWitnessContext(ledger(context.callContext.currentQueryContext.state), context.callContext.currentPrivateState, context.callContext.currentQueryContext.address);
     const [nextPrivateState_0, result_0] = this.witnesses.maintainerSecret(witnessContext_0);
-    context.currentPrivateState = nextPrivateState_0;
+    context.callContext.currentPrivateState = nextPrivateState_0;
     if (!(result_0.buffer instanceof ArrayBuffer && result_0.BYTES_PER_ELEMENT === 1 && result_0.length === 32)) {
       __compactRuntime.typeError('maintainerSecret',
                                  'return value',
@@ -1053,9 +1117,9 @@ export class Contract {
     return result_0;
   }
   _attesterSecret_0(context, partialProofData) {
-    const witnessContext_0 = __compactRuntime.createWitnessContext(ledger(context.currentQueryContext.state), context.currentPrivateState, context.currentQueryContext.address);
+    const witnessContext_0 = __compactRuntime.createWitnessContext(ledger(context.callContext.currentQueryContext.state), context.callContext.currentPrivateState, context.callContext.currentQueryContext.address);
     const [nextPrivateState_0, result_0] = this.witnesses.attesterSecret(witnessContext_0);
-    context.currentPrivateState = nextPrivateState_0;
+    context.callContext.currentPrivateState = nextPrivateState_0;
     if (!(result_0.buffer instanceof ArrayBuffer && result_0.BYTES_PER_ELEMENT === 1 && result_0.length === 32)) {
       __compactRuntime.typeError('attesterSecret',
                                  'return value',
@@ -1070,9 +1134,9 @@ export class Contract {
     return result_0;
   }
   _draft_0(context, partialProofData) {
-    const witnessContext_0 = __compactRuntime.createWitnessContext(ledger(context.currentQueryContext.state), context.currentPrivateState, context.currentQueryContext.address);
+    const witnessContext_0 = __compactRuntime.createWitnessContext(ledger(context.callContext.currentQueryContext.state), context.callContext.currentPrivateState, context.callContext.currentQueryContext.address);
     const [nextPrivateState_0, result_0] = this.witnesses.draft(witnessContext_0);
-    context.currentPrivateState = nextPrivateState_0;
+    context.callContext.currentPrivateState = nextPrivateState_0;
     if (!(typeof(result_0) === 'object' && typeof(result_0.finding) === 'object' && result_0.finding.digest.buffer instanceof ArrayBuffer && result_0.finding.digest.BYTES_PER_ELEMENT === 1 && result_0.finding.digest.length === 32 && result_0.finding.project.buffer instanceof ArrayBuffer && result_0.finding.project.BYTES_PER_ELEMENT === 1 && result_0.finding.project.length === 32 && result_0.nonce.buffer instanceof ArrayBuffer && result_0.nonce.BYTES_PER_ELEMENT === 1 && result_0.nonce.length === 32)) {
       __compactRuntime.typeError('draft',
                                  'return value',
@@ -1087,10 +1151,10 @@ export class Contract {
     return result_0;
   }
   _openingOf_0(context, partialProofData, id_0) {
-    const witnessContext_0 = __compactRuntime.createWitnessContext(ledger(context.currentQueryContext.state), context.currentPrivateState, context.currentQueryContext.address);
+    const witnessContext_0 = __compactRuntime.createWitnessContext(ledger(context.callContext.currentQueryContext.state), context.callContext.currentPrivateState, context.callContext.currentQueryContext.address);
     const [nextPrivateState_0, result_0] = this.witnesses.openingOf(witnessContext_0,
                                                                     id_0);
-    context.currentPrivateState = nextPrivateState_0;
+    context.callContext.currentPrivateState = nextPrivateState_0;
     if (!(typeof(result_0) === 'object' && typeof(result_0.finding) === 'object' && result_0.finding.digest.buffer instanceof ArrayBuffer && result_0.finding.digest.BYTES_PER_ELEMENT === 1 && result_0.finding.digest.length === 32 && result_0.finding.project.buffer instanceof ArrayBuffer && result_0.finding.project.BYTES_PER_ELEMENT === 1 && result_0.finding.project.length === 32 && result_0.nonce.buffer instanceof ArrayBuffer && result_0.nonce.BYTES_PER_ELEMENT === 1 && result_0.nonce.length === 32)) {
       __compactRuntime.typeError('openingOf',
                                  'return value',
@@ -1105,10 +1169,10 @@ export class Contract {
     return result_0;
   }
   _maintainerPath_0(context, partialProofData, leaf_0) {
-    const witnessContext_0 = __compactRuntime.createWitnessContext(ledger(context.currentQueryContext.state), context.currentPrivateState, context.currentQueryContext.address);
+    const witnessContext_0 = __compactRuntime.createWitnessContext(ledger(context.callContext.currentQueryContext.state), context.callContext.currentPrivateState, context.callContext.currentQueryContext.address);
     const [nextPrivateState_0, result_0] = this.witnesses.maintainerPath(witnessContext_0,
                                                                          leaf_0);
-    context.currentPrivateState = nextPrivateState_0;
+    context.callContext.currentPrivateState = nextPrivateState_0;
     if (!(typeof(result_0) === 'object' && result_0.leaf.buffer instanceof ArrayBuffer && result_0.leaf.BYTES_PER_ELEMENT === 1 && result_0.leaf.length === 32 && Array.isArray(result_0.path) && result_0.path.length === 10 && result_0.path.every((t) => typeof(t) === 'object' && typeof(t.sibling) === 'object' && typeof(t.sibling.field) === 'bigint' && t.sibling.field >= 0 && t.sibling.field <= __compactRuntime.MAX_FIELD && typeof(t.goes_left) === 'boolean'))) {
       __compactRuntime.typeError('maintainerPath',
                                  'return value',
@@ -1147,28 +1211,30 @@ export class Contract {
                                    codeHash_0,
                                    project_0]);
   }
-  _stamp_0(context, partialProofData, now_0) {
+  async _stamp_0(context, partialProofData, now_0) {
     const t_0 = now_0;
-    __compactRuntime.assert(this._blockTimeGte_0(context, partialProofData, t_0),
+    __compactRuntime.assert(await this._blockTimeGte_0(context,
+                                                       partialProofData,
+                                                       t_0),
                             'time is in the future');
-    __compactRuntime.assert(this._blockTimeLt_0(context,
-                                                partialProofData,
-                                                ((t1) => {
-                                                  if (t1 > 18446744073709551615n) {
-                                                    throw new __compactRuntime.CompactError('desk.compact line 142 char 22: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 18446744073709551615');
-                                                  }
-                                                  return t1;
-                                                })(t_0 + this._window_0())),
+    __compactRuntime.assert(await this._blockTimeLt_0(context,
+                                                      partialProofData,
+                                                      ((t1) => {
+                                                        if (t1 > 18446744073709551615n) {
+                                                          throw new __compactRuntime.CompactError('desk.compact line 142 char 22: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 18446744073709551615');
+                                                        }
+                                                        return t1;
+                                                      })(t_0 + this._window_0())),
                             'time is too old');
     return t_0;
   }
-  _restamp_0(context, partialProofData, r_0, now_0) {
-    const t_0 = this._stamp_0(context, partialProofData, now_0);
+  async _restamp_0(context, partialProofData, r_0, now_0) {
+    const t_0 = await this._stamp_0(context, partialProofData, now_0);
     __compactRuntime.assert(t_0 >= r_0.updatedAt,
                             "time is before the report's last change");
     return t_0;
   }
-  _onlyAttester_0(context, partialProofData) {
+  async _onlyAttester_0(context, partialProofData) {
     __compactRuntime.assert(this._equal_0(_descriptor_0.fromValue(__compactRuntime.queryLedgerState(context,
                                                                                                     partialProofData,
                                                                                                     [
@@ -1186,7 +1252,7 @@ export class Contract {
                             'not the attester');
     return [];
   }
-  _proveMaintainer_0(context, partialProofData, project_0) {
+  async _proveMaintainer_0(context, partialProofData, project_0) {
     const leaf_0 = this._maintainerLeaf_0(this._maintainerKey_0(this._maintainerSecret_0(context,
                                                                                          partialProofData)),
                                           project_0);
@@ -1220,7 +1286,7 @@ export class Contract {
                             'not a registered maintainer');
     return [];
   }
-  _seal_0(context, partialProofData, now_0) {
+  async _seal_0(context, partialProofData, now_0) {
     const o_0 = this._draft_0(context, partialProofData);
     const id_0 = this._sealOf_0(o_0);
     __compactRuntime.assert(!_descriptor_4.fromValue(__compactRuntime.queryLedgerState(context,
@@ -1243,7 +1309,7 @@ export class Contract {
     const tag_0 = this._researcherTag_0(this._researcherSecret_0(context,
                                                                  partialProofData),
                                         id_0);
-    const t_0 = this._stamp_0(context, partialProofData, now_0);
+    const t_0 = await this._stamp_0(context, partialProofData, now_0);
     const tmp_0 = { tag: tag_0, sealedAt: t_0, status: 0, updatedAt: t_0 };
     __compactRuntime.queryLedgerState(context,
                                       partialProofData,
@@ -1280,7 +1346,7 @@ export class Contract {
                                        { ins: { cached: true, n: 1 } }]);
     return id_0;
   }
-  _acknowledge_0(context, partialProofData, id_0, now_0) {
+  async _acknowledge_0(context, partialProofData, id_0, now_0) {
     const rid_0 = id_0;
     __compactRuntime.assert(_descriptor_4.fromValue(__compactRuntime.queryLedgerState(context,
                                                                                       partialProofData,
@@ -1321,12 +1387,15 @@ export class Contract {
     const o_0 = this._openingOf_0(context, partialProofData, rid_0);
     __compactRuntime.assert(this._equal_2(this._sealOf_0(o_0), rid_0),
                             'opening does not match the seal');
-    this._proveMaintainer_0(context, partialProofData, o_0.finding.project);
+    await this._proveMaintainer_0(context, partialProofData, o_0.finding.project);
     const tmp_0 = { tag: r_0.tag,
                     sealedAt: r_0.sealedAt,
                     status: 1,
                     updatedAt:
-                      this._restamp_0(context, partialProofData, r_0, now_0) };
+                      await this._restamp_0(context,
+                                            partialProofData,
+                                            r_0,
+                                            now_0) };
     __compactRuntime.queryLedgerState(context,
                                       partialProofData,
                                       [
@@ -1346,7 +1415,7 @@ export class Contract {
                                        { ins: { cached: true, n: 1 } }]);
     return [];
   }
-  _markFixed_0(context, partialProofData, id_0, now_0) {
+  async _markFixed_0(context, partialProofData, id_0, now_0) {
     const rid_0 = id_0;
     __compactRuntime.assert(_descriptor_4.fromValue(__compactRuntime.queryLedgerState(context,
                                                                                       partialProofData,
@@ -1387,12 +1456,15 @@ export class Contract {
     const o_0 = this._openingOf_0(context, partialProofData, rid_0);
     __compactRuntime.assert(this._equal_3(this._sealOf_0(o_0), rid_0),
                             'opening does not match the seal');
-    this._proveMaintainer_0(context, partialProofData, o_0.finding.project);
+    await this._proveMaintainer_0(context, partialProofData, o_0.finding.project);
     const tmp_0 = { tag: r_0.tag,
                     sealedAt: r_0.sealedAt,
                     status: 2,
                     updatedAt:
-                      this._restamp_0(context, partialProofData, r_0, now_0) };
+                      await this._restamp_0(context,
+                                            partialProofData,
+                                            r_0,
+                                            now_0) };
     __compactRuntime.queryLedgerState(context,
                                       partialProofData,
                                       [
@@ -1412,7 +1484,7 @@ export class Contract {
                                        { ins: { cached: true, n: 1 } }]);
     return [];
   }
-  _retract_0(context, partialProofData, id_0, now_0) {
+  async _retract_0(context, partialProofData, id_0, now_0) {
     const rid_0 = id_0;
     __compactRuntime.assert(_descriptor_4.fromValue(__compactRuntime.queryLedgerState(context,
                                                                                       partialProofData,
@@ -1460,7 +1532,10 @@ export class Contract {
                     sealedAt: r_0.sealedAt,
                     status: 3,
                     updatedAt:
-                      this._restamp_0(context, partialProofData, r_0, now_0) };
+                      await this._restamp_0(context,
+                                            partialProofData,
+                                            r_0,
+                                            now_0) };
     __compactRuntime.queryLedgerState(context,
                                       partialProofData,
                                       [
@@ -1480,7 +1555,7 @@ export class Contract {
                                        { ins: { cached: true, n: 1 } }]);
     return [];
   }
-  _reveal_0(context, partialProofData, id_0, opening_0) {
+  async _reveal_0(context, partialProofData, id_0, opening_0) {
     const rid_0 = id_0;
     const o_0 = opening_0;
     __compactRuntime.assert(_descriptor_4.fromValue(__compactRuntime.queryLedgerState(context,
@@ -1540,27 +1615,27 @@ export class Contract {
     __compactRuntime.assert(r_0.status !== 3, 'retracted');
     __compactRuntime.assert(r_0.status === 2
                             ||
-                            this._blockTimeGte_0(context,
-                                                 partialProofData,
-                                                 ((t1) => {
-                                                   if (t1 > 18446744073709551615n) {
-                                                     throw new __compactRuntime.CompactError('desk.compact line 229 char 51: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 18446744073709551615');
-                                                   }
-                                                   return t1;
-                                                 })(r_0.sealedAt
-                                                    +
-                                                    _descriptor_3.fromValue(__compactRuntime.queryLedgerState(context,
-                                                                                                              partialProofData,
-                                                                                                              [
-                                                                                                               { dup: { n: 0 } },
-                                                                                                               { idx: { cached: false,
-                                                                                                                        pushPath: false,
-                                                                                                                        path: [
-                                                                                                                               { tag: 'value',
-                                                                                                                                 value: { value: _descriptor_1.toValue(2n),
-                                                                                                                                          alignment: _descriptor_1.alignment() } }] } },
-                                                                                                               { popeq: { cached: false,
-                                                                                                                          result: undefined } }]).value))),
+                            await this._blockTimeGte_0(context,
+                                                       partialProofData,
+                                                       ((t1) => {
+                                                         if (t1 > 18446744073709551615n) {
+                                                           throw new __compactRuntime.CompactError('desk.compact line 229 char 51: cast from Field or Uint value to smaller Uint value failed: ' + t1 + ' is greater than 18446744073709551615');
+                                                         }
+                                                         return t1;
+                                                       })(r_0.sealedAt
+                                                          +
+                                                          _descriptor_3.fromValue(__compactRuntime.queryLedgerState(context,
+                                                                                                                    partialProofData,
+                                                                                                                    [
+                                                                                                                     { dup: { n: 0 } },
+                                                                                                                     { idx: { cached: false,
+                                                                                                                              pushPath: false,
+                                                                                                                              path: [
+                                                                                                                                     { tag: 'value',
+                                                                                                                                       value: { value: _descriptor_1.toValue(2n),
+                                                                                                                                                alignment: _descriptor_1.alignment() } }] } },
+                                                                                                                     { popeq: { cached: false,
+                                                                                                                                result: undefined } }]).value))),
                             'still under embargo');
     __compactRuntime.queryLedgerState(context,
                                       partialProofData,
@@ -1581,8 +1656,8 @@ export class Contract {
                                        { ins: { cached: true, n: 1 } }]);
     return [];
   }
-  _registerMaintainer_0(context, partialProofData, pk_0, project_0) {
-    this._onlyAttester_0(context, partialProofData);
+  async _registerMaintainer_0(context, partialProofData, pk_0, project_0) {
+    await this._onlyAttester_0(context, partialProofData);
     const leaf_0 = this._maintainerLeaf_0(pk_0, project_0);
     __compactRuntime.assert(!_descriptor_4.fromValue(__compactRuntime.queryLedgerState(context,
                                                                                        partialProofData,
@@ -1674,8 +1749,14 @@ export class Contract {
                                        { ins: { cached: true, n: 2 } }]);
     return [];
   }
-  _attest_0(context, partialProofData, codeHash_0, grade_0, rules_0, scan_0) {
-    this._onlyAttester_0(context, partialProofData);
+  async _attest_0(context,
+                  partialProofData,
+                  codeHash_0,
+                  grade_0,
+                  rules_0,
+                  scan_0)
+  {
+    await this._onlyAttester_0(context, partialProofData);
     const h_0 = codeHash_0;
     const g_0 = { codeHash: h_0,
                   project: new Uint8Array(32),
@@ -1744,8 +1825,8 @@ export class Contract {
                                        { ins: { cached: true, n: 1 } }]);
     return [];
   }
-  _handOver_0(context, partialProofData, newAttesterHash_0) {
-    this._onlyAttester_0(context, partialProofData);
+  async _handOver_0(context, partialProofData, newAttesterHash_0) {
+    await this._onlyAttester_0(context, partialProofData);
     __compactRuntime.queryLedgerState(context,
                                       partialProofData,
                                       [
@@ -1758,7 +1839,7 @@ export class Contract {
                                        { ins: { cached: false, n: 1 } }]);
     return [];
   }
-  _acceptHandOver_0(context, partialProofData) {
+  async _acceptHandOver_0(context, partialProofData) {
     __compactRuntime.assert(!this._equal_6(_descriptor_0.fromValue(__compactRuntime.queryLedgerState(context,
                                                                                                      partialProofData,
                                                                                                      [
@@ -1823,13 +1904,13 @@ export class Contract {
                                        { ins: { cached: false, n: 1 } }]);
     return [];
   }
-  _selfGrade_0(context,
-               partialProofData,
-               codeHash_0,
-               project_0,
-               grade_0,
-               rules_0,
-               scan_0)
+  async _selfGrade_0(context,
+                     partialProofData,
+                     codeHash_0,
+                     project_0,
+                     grade_0,
+                     rules_0,
+                     scan_0)
   {
     const g_0 = { codeHash: codeHash_0,
                   project: project_0,
@@ -1840,7 +1921,7 @@ export class Contract {
     let t_0;
     __compactRuntime.assert((t_0 = g_0.grade, t_0 < 5n),
                             'grade is A, B, C, D or F');
-    this._proveMaintainer_0(context, partialProofData, g_0.project);
+    await this._proveMaintainer_0(context, partialProofData, g_0.project);
     const k_0 = this._selfGradeKey_0(g_0.codeHash, g_0.project);
     if (_descriptor_4.fromValue(__compactRuntime.queryLedgerState(context,
                                                                   partialProofData,
@@ -1941,7 +2022,7 @@ export function ledger(stateOrChargedState) {
   const state = stateOrChargedState instanceof __compactRuntime.StateValue ? stateOrChargedState : stateOrChargedState.state;
   const chargedState = stateOrChargedState instanceof __compactRuntime.StateValue ? new __compactRuntime.ChargedState(stateOrChargedState) : stateOrChargedState;
   const context = {
-    currentQueryContext: new __compactRuntime.QueryContext(chargedState, __compactRuntime.dummyContractAddress()),
+    callContext: { currentQueryContext: new __compactRuntime.QueryContext(chargedState, __compactRuntime.dummyContractAddress()), currentGasCost: __compactRuntime.emptyRunningCost() },
     costModel: __compactRuntime.CostModel.initialCostModel()
   };
   const partialProofData = {
@@ -2648,7 +2729,7 @@ export function ledger(stateOrChargedState) {
   };
 }
 const _emptyContext = {
-  currentQueryContext: new __compactRuntime.QueryContext(new __compactRuntime.ContractState().data, __compactRuntime.dummyContractAddress())
+  callContext: { currentQueryContext: new __compactRuntime.QueryContext(new __compactRuntime.ContractState().data, __compactRuntime.dummyContractAddress()), currentGasCost: __compactRuntime.emptyRunningCost() }
 };
 const _dummyContract = new Contract({
   researcherSecret: (...args) => undefined,
@@ -2768,6 +2849,27 @@ export const pureCircuits = {
     return _dummyContract._selfGradeKey_0(codeHash_0, project_0);
   }
 };
-export const contractReferenceLocations =
-  { tag: 'publicLedgerArray', indices: { } };
+export const expectedVk = {};
+
+export const circuitSignatures = {
+  'sealOf': {pure: true, provable: false, argumentTypes: [{tag: 'Struct', name: 'Opening', elements: [{name: 'finding', type: {tag: 'Struct', name: 'Finding', elements: [{name: 'digest', type: {tag: 'Bytes', length: 32}}, {name: 'project', type: {tag: 'Bytes', length: 32}}]}}, {name: 'nonce', type: {tag: 'Bytes', length: 32}}]}], resultType: {tag: 'Bytes', length: 32}},
+  'researcherTag': {pure: true, provable: false, argumentTypes: [{tag: 'Bytes', length: 32}, {tag: 'Bytes', length: 32}], resultType: {tag: 'Bytes', length: 32}},
+  'maintainerKey': {pure: true, provable: false, argumentTypes: [{tag: 'Bytes', length: 32}], resultType: {tag: 'Bytes', length: 32}},
+  'maintainerLeaf': {pure: true, provable: false, argumentTypes: [{tag: 'Bytes', length: 32}, {tag: 'Bytes', length: 32}], resultType: {tag: 'Bytes', length: 32}},
+  'attesterKey': {pure: true, provable: false, argumentTypes: [{tag: 'Bytes', length: 32}], resultType: {tag: 'Bytes', length: 32}},
+  'selfGradeKey': {pure: true, provable: false, argumentTypes: [{tag: 'Bytes', length: 32}, {tag: 'Bytes', length: 32}], resultType: {tag: 'Bytes', length: 32}},
+  'seal': {pure: false, provable: true, argumentTypes: [{tag: 'Uint', maxval: '18446744073709551615'}], resultType: {tag: 'Bytes', length: 32}},
+  'acknowledge': {pure: false, provable: true, argumentTypes: [{tag: 'Bytes', length: 32}, {tag: 'Uint', maxval: '18446744073709551615'}], resultType: {tag: 'Tuple', types: []}},
+  'markFixed': {pure: false, provable: true, argumentTypes: [{tag: 'Bytes', length: 32}, {tag: 'Uint', maxval: '18446744073709551615'}], resultType: {tag: 'Tuple', types: []}},
+  'retract': {pure: false, provable: true, argumentTypes: [{tag: 'Bytes', length: 32}, {tag: 'Uint', maxval: '18446744073709551615'}], resultType: {tag: 'Tuple', types: []}},
+  'reveal': {pure: false, provable: true, argumentTypes: [{tag: 'Bytes', length: 32}, {tag: 'Struct', name: 'Opening', elements: [{name: 'finding', type: {tag: 'Struct', name: 'Finding', elements: [{name: 'digest', type: {tag: 'Bytes', length: 32}}, {name: 'project', type: {tag: 'Bytes', length: 32}}]}}, {name: 'nonce', type: {tag: 'Bytes', length: 32}}]}], resultType: {tag: 'Tuple', types: []}},
+  'registerMaintainer': {pure: false, provable: true, argumentTypes: [{tag: 'Bytes', length: 32}, {tag: 'Bytes', length: 32}], resultType: {tag: 'Tuple', types: []}},
+  'attest': {pure: false, provable: true, argumentTypes: [{tag: 'Bytes', length: 32}, {tag: 'Uint', maxval: '255'}, {tag: 'Uint', maxval: '4294967295'}, {tag: 'Uint', maxval: '18446744073709551615'}], resultType: {tag: 'Tuple', types: []}},
+  'handOver': {pure: false, provable: true, argumentTypes: [{tag: 'Bytes', length: 32}], resultType: {tag: 'Tuple', types: []}},
+  'acceptHandOver': {pure: false, provable: true, argumentTypes: [], resultType: {tag: 'Tuple', types: []}},
+  'selfGrade': {pure: false, provable: true, argumentTypes: [{tag: 'Bytes', length: 32}, {tag: 'Bytes', length: 32}, {tag: 'Uint', maxval: '255'}, {tag: 'Uint', maxval: '4294967295'}, {tag: 'Uint', maxval: '18446744073709551615'}], resultType: {tag: 'Tuple', types: []}},
+};
+
+export const declaredInterfaces = {};
+
 //# sourceMappingURL=index.js.map

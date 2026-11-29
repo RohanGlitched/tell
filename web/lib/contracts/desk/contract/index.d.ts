@@ -36,69 +36,69 @@ export type Witnesses<PS> = {
 }
 
 export type ImpureCircuits<PS> = {
-  seal(context: __compactRuntime.CircuitContext<PS>, now_0: bigint): __compactRuntime.CircuitResults<PS, Uint8Array>;
+  seal(context: __compactRuntime.CircuitContext<PS>, now_0: bigint): Promise<__compactRuntime.CircuitResults<PS, Uint8Array>>;
   acknowledge(context: __compactRuntime.CircuitContext<PS>,
               id_0: Uint8Array,
-              now_0: bigint): __compactRuntime.CircuitResults<PS, []>;
+              now_0: bigint): Promise<__compactRuntime.CircuitResults<PS, []>>;
   markFixed(context: __compactRuntime.CircuitContext<PS>,
             id_0: Uint8Array,
-            now_0: bigint): __compactRuntime.CircuitResults<PS, []>;
+            now_0: bigint): Promise<__compactRuntime.CircuitResults<PS, []>>;
   retract(context: __compactRuntime.CircuitContext<PS>,
           id_0: Uint8Array,
-          now_0: bigint): __compactRuntime.CircuitResults<PS, []>;
+          now_0: bigint): Promise<__compactRuntime.CircuitResults<PS, []>>;
   reveal(context: __compactRuntime.CircuitContext<PS>,
          id_0: Uint8Array,
-         opening_0: Opening): __compactRuntime.CircuitResults<PS, []>;
+         opening_0: Opening): Promise<__compactRuntime.CircuitResults<PS, []>>;
   registerMaintainer(context: __compactRuntime.CircuitContext<PS>,
                      pk_0: Uint8Array,
-                     project_0: Uint8Array): __compactRuntime.CircuitResults<PS, []>;
+                     project_0: Uint8Array): Promise<__compactRuntime.CircuitResults<PS, []>>;
   attest(context: __compactRuntime.CircuitContext<PS>,
          codeHash_0: Uint8Array,
          grade_0: bigint,
          rules_0: bigint,
-         scan_0: bigint): __compactRuntime.CircuitResults<PS, []>;
+         scan_0: bigint): Promise<__compactRuntime.CircuitResults<PS, []>>;
   handOver(context: __compactRuntime.CircuitContext<PS>,
-           newAttesterHash_0: Uint8Array): __compactRuntime.CircuitResults<PS, []>;
-  acceptHandOver(context: __compactRuntime.CircuitContext<PS>): __compactRuntime.CircuitResults<PS, []>;
+           newAttesterHash_0: Uint8Array): Promise<__compactRuntime.CircuitResults<PS, []>>;
+  acceptHandOver(context: __compactRuntime.CircuitContext<PS>): Promise<__compactRuntime.CircuitResults<PS, []>>;
   selfGrade(context: __compactRuntime.CircuitContext<PS>,
             codeHash_0: Uint8Array,
             project_0: Uint8Array,
             grade_0: bigint,
             rules_0: bigint,
-            scan_0: bigint): __compactRuntime.CircuitResults<PS, []>;
+            scan_0: bigint): Promise<__compactRuntime.CircuitResults<PS, []>>;
 }
 
 export type ProvableCircuits<PS> = {
-  seal(context: __compactRuntime.CircuitContext<PS>, now_0: bigint): __compactRuntime.CircuitResults<PS, Uint8Array>;
+  seal(context: __compactRuntime.CircuitContext<PS>, now_0: bigint): Promise<__compactRuntime.CircuitResults<PS, Uint8Array>>;
   acknowledge(context: __compactRuntime.CircuitContext<PS>,
               id_0: Uint8Array,
-              now_0: bigint): __compactRuntime.CircuitResults<PS, []>;
+              now_0: bigint): Promise<__compactRuntime.CircuitResults<PS, []>>;
   markFixed(context: __compactRuntime.CircuitContext<PS>,
             id_0: Uint8Array,
-            now_0: bigint): __compactRuntime.CircuitResults<PS, []>;
+            now_0: bigint): Promise<__compactRuntime.CircuitResults<PS, []>>;
   retract(context: __compactRuntime.CircuitContext<PS>,
           id_0: Uint8Array,
-          now_0: bigint): __compactRuntime.CircuitResults<PS, []>;
+          now_0: bigint): Promise<__compactRuntime.CircuitResults<PS, []>>;
   reveal(context: __compactRuntime.CircuitContext<PS>,
          id_0: Uint8Array,
-         opening_0: Opening): __compactRuntime.CircuitResults<PS, []>;
+         opening_0: Opening): Promise<__compactRuntime.CircuitResults<PS, []>>;
   registerMaintainer(context: __compactRuntime.CircuitContext<PS>,
                      pk_0: Uint8Array,
-                     project_0: Uint8Array): __compactRuntime.CircuitResults<PS, []>;
+                     project_0: Uint8Array): Promise<__compactRuntime.CircuitResults<PS, []>>;
   attest(context: __compactRuntime.CircuitContext<PS>,
          codeHash_0: Uint8Array,
          grade_0: bigint,
          rules_0: bigint,
-         scan_0: bigint): __compactRuntime.CircuitResults<PS, []>;
+         scan_0: bigint): Promise<__compactRuntime.CircuitResults<PS, []>>;
   handOver(context: __compactRuntime.CircuitContext<PS>,
-           newAttesterHash_0: Uint8Array): __compactRuntime.CircuitResults<PS, []>;
-  acceptHandOver(context: __compactRuntime.CircuitContext<PS>): __compactRuntime.CircuitResults<PS, []>;
+           newAttesterHash_0: Uint8Array): Promise<__compactRuntime.CircuitResults<PS, []>>;
+  acceptHandOver(context: __compactRuntime.CircuitContext<PS>): Promise<__compactRuntime.CircuitResults<PS, []>>;
   selfGrade(context: __compactRuntime.CircuitContext<PS>,
             codeHash_0: Uint8Array,
             project_0: Uint8Array,
             grade_0: bigint,
             rules_0: bigint,
-            scan_0: bigint): __compactRuntime.CircuitResults<PS, []>;
+            scan_0: bigint): Promise<__compactRuntime.CircuitResults<PS, []>>;
 }
 
 export type PureCircuits = {
@@ -111,48 +111,48 @@ export type PureCircuits = {
 }
 
 export type Circuits<PS> = {
-  sealOf(context: __compactRuntime.CircuitContext<PS>, o_0: Opening): __compactRuntime.CircuitResults<PS, Uint8Array>;
+  sealOf(context: __compactRuntime.CircuitContext<PS>, o_0: Opening): Promise<__compactRuntime.CircuitResults<PS, Uint8Array>>;
   researcherTag(context: __compactRuntime.CircuitContext<PS>,
                 sk_0: Uint8Array,
-                id_0: Uint8Array): __compactRuntime.CircuitResults<PS, Uint8Array>;
-  maintainerKey(context: __compactRuntime.CircuitContext<PS>, sk_0: Uint8Array): __compactRuntime.CircuitResults<PS, Uint8Array>;
+                id_0: Uint8Array): Promise<__compactRuntime.CircuitResults<PS, Uint8Array>>;
+  maintainerKey(context: __compactRuntime.CircuitContext<PS>, sk_0: Uint8Array): Promise<__compactRuntime.CircuitResults<PS, Uint8Array>>;
   maintainerLeaf(context: __compactRuntime.CircuitContext<PS>,
                  pk_0: Uint8Array,
-                 project_0: Uint8Array): __compactRuntime.CircuitResults<PS, Uint8Array>;
-  attesterKey(context: __compactRuntime.CircuitContext<PS>, sk_0: Uint8Array): __compactRuntime.CircuitResults<PS, Uint8Array>;
+                 project_0: Uint8Array): Promise<__compactRuntime.CircuitResults<PS, Uint8Array>>;
+  attesterKey(context: __compactRuntime.CircuitContext<PS>, sk_0: Uint8Array): Promise<__compactRuntime.CircuitResults<PS, Uint8Array>>;
   selfGradeKey(context: __compactRuntime.CircuitContext<PS>,
                codeHash_0: Uint8Array,
-               project_0: Uint8Array): __compactRuntime.CircuitResults<PS, Uint8Array>;
-  seal(context: __compactRuntime.CircuitContext<PS>, now_0: bigint): __compactRuntime.CircuitResults<PS, Uint8Array>;
+               project_0: Uint8Array): Promise<__compactRuntime.CircuitResults<PS, Uint8Array>>;
+  seal(context: __compactRuntime.CircuitContext<PS>, now_0: bigint): Promise<__compactRuntime.CircuitResults<PS, Uint8Array>>;
   acknowledge(context: __compactRuntime.CircuitContext<PS>,
               id_0: Uint8Array,
-              now_0: bigint): __compactRuntime.CircuitResults<PS, []>;
+              now_0: bigint): Promise<__compactRuntime.CircuitResults<PS, []>>;
   markFixed(context: __compactRuntime.CircuitContext<PS>,
             id_0: Uint8Array,
-            now_0: bigint): __compactRuntime.CircuitResults<PS, []>;
+            now_0: bigint): Promise<__compactRuntime.CircuitResults<PS, []>>;
   retract(context: __compactRuntime.CircuitContext<PS>,
           id_0: Uint8Array,
-          now_0: bigint): __compactRuntime.CircuitResults<PS, []>;
+          now_0: bigint): Promise<__compactRuntime.CircuitResults<PS, []>>;
   reveal(context: __compactRuntime.CircuitContext<PS>,
          id_0: Uint8Array,
-         opening_0: Opening): __compactRuntime.CircuitResults<PS, []>;
+         opening_0: Opening): Promise<__compactRuntime.CircuitResults<PS, []>>;
   registerMaintainer(context: __compactRuntime.CircuitContext<PS>,
                      pk_0: Uint8Array,
-                     project_0: Uint8Array): __compactRuntime.CircuitResults<PS, []>;
+                     project_0: Uint8Array): Promise<__compactRuntime.CircuitResults<PS, []>>;
   attest(context: __compactRuntime.CircuitContext<PS>,
          codeHash_0: Uint8Array,
          grade_0: bigint,
          rules_0: bigint,
-         scan_0: bigint): __compactRuntime.CircuitResults<PS, []>;
+         scan_0: bigint): Promise<__compactRuntime.CircuitResults<PS, []>>;
   handOver(context: __compactRuntime.CircuitContext<PS>,
-           newAttesterHash_0: Uint8Array): __compactRuntime.CircuitResults<PS, []>;
-  acceptHandOver(context: __compactRuntime.CircuitContext<PS>): __compactRuntime.CircuitResults<PS, []>;
+           newAttesterHash_0: Uint8Array): Promise<__compactRuntime.CircuitResults<PS, []>>;
+  acceptHandOver(context: __compactRuntime.CircuitContext<PS>): Promise<__compactRuntime.CircuitResults<PS, []>>;
   selfGrade(context: __compactRuntime.CircuitContext<PS>,
             codeHash_0: Uint8Array,
             project_0: Uint8Array,
             grade_0: bigint,
             rules_0: bigint,
-            scan_0: bigint): __compactRuntime.CircuitResults<PS, []>;
+            scan_0: bigint): Promise<__compactRuntime.CircuitResults<PS, []>>;
 }
 
 export type Ledger = {
@@ -205,10 +205,6 @@ export type Ledger = {
   };
 }
 
-export type ContractReferenceLocations = any;
-
-export declare const contractReferenceLocations : ContractReferenceLocations;
-
 export declare class Contract<PS = any, W extends Witnesses<PS> = Witnesses<PS>> {
   witnesses: W;
   circuits: Circuits<PS>;
@@ -217,8 +213,11 @@ export declare class Contract<PS = any, W extends Witnesses<PS> = Witnesses<PS>>
   constructor(witnesses: W);
   initialState(context: __compactRuntime.ConstructorContext<PS>,
                attesterHash_0: Uint8Array,
-               embargoSeconds_0: bigint): __compactRuntime.ConstructorResult<PS>;
+               embargoSeconds_0: bigint): Promise<__compactRuntime.ConstructorResult<PS>>;
 }
 
 export declare function ledger(state: __compactRuntime.StateValue | __compactRuntime.ChargedState): Ledger;
 export declare const pureCircuits: PureCircuits;
+export declare const expectedVk: Record<string, string>;
+export declare const circuitSignatures: __compactRuntime.CircuitSignatures;
+export declare const declaredInterfaces: __compactRuntime.DeclaredInterfaces;

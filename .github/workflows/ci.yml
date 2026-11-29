@@ -35,7 +35,7 @@ jobs:
       - name: Tell Desk lifecycle, rejection and attacker tests
         run: npm test -w desk
   desk-compilers:
-    # Tell Desk under the next compilers. 0.35.0 and 0.36.0 generate code for compact-runtime 0.20
+    # Tell Desk under the next compilers. 0.35.0 and 0.36.x generate code for compact-runtime 0.20
     # and 0.21 (async circuits, a new circuit-context API), so the suite in desk/compat runs the
     # lifecycle, the main rejections and the public-data attacker on that runtime; the full suite
     # (test job) stays on 0.31.1, the ledger live today. Then Tell scans the contract with the same
@@ -49,6 +49,7 @@ jobs:
         include:
           - { compact: '0.35.0', runtime: '0.20.0' }
           - { compact: '0.36.0', runtime: '0.21.0' }
+          - { compact: '0.36.1', runtime: '0.21.0' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -170,7 +171,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        compact: ['0.30.0', '0.31.1', '0.34.0', '0.35.0', '0.36.0']
+        compact: ['0.30.0', '0.31.1', '0.34.0', '0.35.0', '0.36.0', '0.36.1']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

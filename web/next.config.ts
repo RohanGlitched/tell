@@ -1,17 +1,17 @@
 import path from 'node:path';
 import type { NextConfig } from 'next';
 
+// compact-runtime 0.21 runs on @midnightntwrk/onchain-runtime-v4 (the new npm scope, no hyphen).
+const WASM = ['./node_modules/@midnight-ntwrk/**/*.wasm', '../node_modules/@midnight-ntwrk/**/*.wasm', './node_modules/@midnightntwrk/**/*.wasm', '../node_modules/@midnightntwrk/**/*.wasm'];
+
 const config: NextConfig = {
   outputFileTracingRoot: __dirname,
-  outputFileTracingIncludes: { '/api/scan': ['./bin/**/*'], '/api/badge/**': ['./bin/**/*'], '/api/live': ['./node_modules/@midnight-ntwrk/**/*.wasm', '../node_modules/@midnight-ntwrk/**/*.wasm'], '/api/desk': ['./node_modules/@midnight-ntwrk/**/*.wasm', '../node_modules/@midnight-ntwrk/**/*.wasm'] },
+  outputFileTracingIncludes: { '/api/scan': ['./bin/**/*'], '/api/badge/**': ['./bin/**/*'], '/api/live': WASM, '/api/desk': WASM },
   // Midnight's runtimes load .wasm files next to their JS: keep them as real node_modules.
   serverExternalPackages: [
     'tar',
     '@midnight-ntwrk/compact-runtime',
-    '@midnight-ntwrk/onchain-runtime-v3',
-    '@midnight-ntwrk/ledger-v8',
-    '@midnight-ntwrk/midnight-js-indexer-public-data-provider',
-    '@midnight-ntwrk/midnight-js-network-id',
+    '@midnightntwrk/onchain-runtime-v4',
   ],
   webpack: (cfg) => {
     cfg.resolve.extensionAlias = { '.js': ['.ts', '.tsx', '.js'] };
