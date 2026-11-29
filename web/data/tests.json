@@ -15,10 +15,10 @@
     "autofix": 9
   },
   "ci": {
-    "commit": "8173846",
+    "commit": "ccddad6",
     "date": "2026-11-29",
     "jobs": 16,
-    "passed": 407,
+    "passed": 439,
     "skipped": 0,
     "zooCompilers": [
       "0.30.0",
@@ -37,6 +37,6 @@
       "passed": 27,
       "skipped": 23
     },
-    "url": "https://github.com/RohanGlitched/tell/actions/runs/46263838942"
+    "url": "https://github.com/RohanGlitched/tell/actions/runs/46269668380"
   }
 }
