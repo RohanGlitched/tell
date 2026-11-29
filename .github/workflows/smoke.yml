@@ -1,8 +1,13 @@
 # Daily on-chain smoke test of the live site: the two ballots and Tell Desk on Midnight Preprod,
-# read through https://tell-midnight.vercel.app/api/live and /api/desk. Fails (and GitHub emails
-# the maintainers) if the leaky ballot stops giving up 6 of 6 votes, the fixed one gives up any,
-# or Desk's state stops decoding. Contract addresses come from the API, so a redeploy needs no
-# change here. Script: .github/scripts/smoke.mjs (also runs locally: node .github/scripts/smoke.mjs).
+# read through https://tell-midnight.vercel.app/api/live and /api/desk. Fails if the leaky ballot
+# stops giving up 6 of 6 votes, the fixed one gives up any, or Desk's state stops decoding.
+# Contract addresses come from the API, so a redeploy needs no change here.
+# Script: .github/scripts/smoke.mjs (also runs locally: node .github/scripts/smoke.mjs).
+#
+# A failed scheduled run opens a GitHub issue labelled `smoke`, or comments on the one already open,
+# so a red check is seen (from November 9 to 28, 2026 it failed every day and only the Actions tab
+# showed it). The next green scheduled run comments on that issue and closes it. Manual and push
+# runs never touch issues.
 name: smoke
 
 on:
@@ -33,3 +38,39 @@ jobs:
         env:
           SMOKE_BASE_URL: ${{ inputs.base-url || 'https://tell-midnight.vercel.app' }}
         run: node .github/scripts/smoke.mjs
+
+  # One open issue labelled `smoke` at a time: created on the first scheduled failure, then updated.
+  report:
+    needs: preprod
+    if: ${{ always() && github.event_name == 'schedule' && needs.preprod.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@v7
+        env:
+          RESULT: ${{ needs.preprod.result }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const day = new Date().toISOString().slice(0, 10);
+            const failed = process.env.RESULT !== 'success';
+            const open = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: 'open', labels: 'smoke', per_page: 100 });
+            const issue = open.find((i) => !i.pull_request);
+            if (failed) {
+              const body = [`The daily Preprod smoke check failed on ${day}: ${run}`, '', "It reads the live site's /api/live and /api/desk. Open the run for the failing check."].join('\n');
+              if (issue) {
+                await github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body });
+                core.info(`commented on #${issue.number}`);
+              } else {
+                try { await github.rest.issues.createLabel({ owner, repo, name: 'smoke', color: 'ff4fd8', description: 'Daily Preprod smoke check' }); } catch {}
+                const created = await github.rest.issues.create({ owner, repo, title: 'Daily Preprod smoke check is failing', labels: ['smoke'], body });
+                core.info(`opened #${created.data.number}`);
+              }
+            } else if (issue) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body: `The smoke check passed again on ${day}: ${run}. Closing.` });
+              await github.rest.issues.update({ owner, repo, issue_number: issue.number, state: 'closed', state_reason: 'completed' });
+              core.info(`closed #${issue.number}`);
+            }
