@@ -10,7 +10,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { describe, it, expect } from 'vitest';
 import { analyzeIr, scanFile, findCompilers, type Finding } from '../src/index.js';
-import { propose, applyEdits, unifiedDiff, changedRange, mask, splitTop, planFixes, findingKey } from '../src/fix.js';
+import { propose, applyEdits, unifiedDiff, changedRange, mask, splitTop, planFixes, findingKey, saltBelongsTo } from '../src/fix.js';
 
 const dir = path.join(__dirname, 'fixtures');
 const zoo = path.join(__dirname, '..', '..', 'zoo', 'contracts');
@@ -328,6 +328,71 @@ describe('constant or public commitment randomness', () => {
   });
 });
 
+// The pull-request demo (RohanGlitched/tell#1): the change stores choiceHash(c) where the ballot
+// used persistentCommit(c, ballotSalt()), leaving ballotSalt declared and unused. The fix reuses
+// it, so the patch is the commented line alone and GitHub can offer it as a one-click suggestion.
+const prDemo = () => {
+  const demo = fs.readFileSync(path.join(__dirname, '..', '..', 'demo', 'ballot.compact'), 'utf8');
+  const line = '  ballots.insert(tag, disclose(persistentCommit<Uint<8>>(c, ballotSalt())));';
+  expect(demo).toContain(line);
+  const pr = demo.replace(line, '  // Store a hash of the vote so anyone can check a ballot was counted.\n  ballots.insert(tag, disclose(choiceHash(c)));');
+  return { demo, pr, line: pr.split('\n').findIndex((l) => l.includes('disclose(choiceHash(c))')) + 1 };
+};
+const PR_DEMO_FIX = '  ballots.insert(tag, disclose(persistentCommit<Bytes<32>>(choiceHash(c), ballotSalt())));';
+
+describe('which salt witness a fix draws on', () => {
+  it('the pull-request demo: reuses the unused ballotSalt, and the patch is the commented line only', () => {
+    const { pr, line } = prDemo();
+    const p = propose(pr, commitFinding({ via: 'persistentHash', line }), undefined, 'demo/ballot.compact');
+    if (p.rule === null) throw new Error(p.manual);
+    expect(p.witness).toBe('ballotSalt');
+    const out = applyEdits(pr, p.edits);
+    expect(out.match(/^witness /gm)).toHaveLength(3);
+    expect(changedRange(pr, out)).toEqual({ start: line, end: line, lines: [PR_DEMO_FIX] });
+    expect(p.notes[0]).toContain('already declares');
+  });
+  it('a salt another circuit uses for another field is left alone: the new witness is named after this field', () => {
+    const src = `pragma language_version 0.23;
+import CompactStandardLibrary;
+export ledger bids: Map<Bytes<32>, Bytes<32>>;
+export ledger ages: Map<Bytes<32>, Bytes<32>>;
+witness bidderKey(): Bytes<32>;
+witness amount(): Uint<16>;
+witness age(): Uint<8>;
+witness bidsNonce(): Bytes<32>; // fresh random bytes per call, kept to open the commitment
+
+export circuit bid(): [] {
+  bids.insert(disclose(bidderKey()), disclose(persistentCommit<Uint<16>>(amount(), bidsNonce())));
+}
+export circuit register(): [] {
+  ages.insert(disclose(bidderKey()), disclose(persistentHash<Uint<8>>(age())));
+}
+`;
+    const f = commitFinding({ circuit: 'register', field: 'ages', via: 'persistentHash', line: 14, sources: [{ name: 'age', kind: 'witness', type: 'Uint<8>', bits: 8 }] });
+    const p = propose(src, f, undefined, 'auction.compact');
+    if (p.rule === null) throw new Error(p.manual);
+    expect(p.witness).toBe('agesNonce');
+    const out = applyEdits(src, p.edits);
+    expect(out).toContain('witness agesNonce(): Bytes<32>;');
+    expect(out).toContain('ages.insert(disclose(bidderKey()), disclose(persistentCommit<Bytes<32>>(persistentHash<Uint<8>>(age()), agesNonce())));');
+    expect(out.slice(out.indexOf('circuit register'))).not.toContain('bidsNonce');
+  });
+  it('a salt named for the same field is reused even when another circuit calls it', () => {
+    const src = BALLOT.replace('export circuit vote', 'export circuit seed(): [] {\n  ballots.insert(pad(32, "x"), disclose(persistentCommit<Uint<8>>(0, ballotSalt())));\n}\nexport circuit vote');
+    const p = propose(src, commitFinding({ line: 14 }), undefined, 'ballot.compact');
+    if (p.rule === null) throw new Error(p.manual);
+    expect(p.witness).toBe('ballotSalt');
+  });
+  it('matches salts to fields by name', () => {
+    expect(saltBelongsTo('ballotSalt', 'ballots')).toBe(true);
+    expect(saltBelongsTo('bidNonce', 'bids')).toBe(true);
+    expect(saltBelongsTo('entrySalt', 'entries')).toBe(true);
+    expect(saltBelongsTo('voteSalt2', 'votes')).toBe(true);
+    expect(saltBelongsTo('bidsNonce', 'age')).toBe(false);
+    expect(saltBelongsTo('salt', 'ballots')).toBe(false);
+  });
+});
+
 describe('branches: a fix when one applies, and why not when it does not', () => {
   const branch = (over: Partial<Finding> = {}): Finding =>
     ({ circuit: 'check', kind: 'branch', severity: 'low', field: 'rich', op: 'increment', sources: [{ name: 'balance', kind: 'witness', type: 'Uint<64>', bits: 64 }], bits: 1, title: '', detail: 'anonymous choices', fix: 'Touch both.', line: 8, ...over }) as Finding;
@@ -395,6 +460,46 @@ describe.runIf(hasCompiler())('the pull-request demo, end to end', () => {
     const c = comments.find((x) => x.finding.kind === 'guessable-hash')!;
     expect(c.line).toBe(line);
     expect(c.body).toContain('```suggestion\n' + demo.split('\n')[line - 1] + '\n```');
+  }, 240_000);
+  it('the pull-request demo change (choiceHash(c)): verified, one line, reuses ballotSalt, posts as a suggestion', async () => {
+    const { commentableLines, desiredComments } = await import('../src/review.js');
+    const { demo, pr, line } = prDemo();
+    const file = path.join(tmp, 'ballot-pr.compact');
+    fs.writeFileSync(file, pr);
+    const compilers = await findCompilers();
+    const r = await scanFile(file, compilers);
+    const plan = await planFixes(r, { compilers, root: tmp });
+    const s = plan.suggestions.find((x) => x.finding.kind === 'guessable-hash')!;
+    expect(s.patch).toBeDefined();
+    expect(s.patch!.witness).toBe('ballotSalt');
+    expect(s.verification).toMatchObject({ ok: true, compiles: true, gone: true, newFindings: [] });
+    expect(s.patch!.range).toEqual({ start: line, end: line, lines: [PR_DEMO_FIX] });
+    // the pull request's own diff: a comment line added and the insert changed
+    const D = demo.split('\n');
+    const P = pr.split('\n');
+    const old = D.findIndex((l) => l.includes('ballotSalt()))')) + 1;
+    const patch = `@@ -${old - 2},4 +${old - 2},5 @@\n ${D[old - 3]}\n ${D[old - 2]}\n-${D[old - 1]}\n+${P[line - 2]}\n+${P[line - 1]}\n ${D[old]}`;
+    expect(commentableLines(patch).has(line)).toBe(true);
+    const { comments } = desiredComments([{ ...r, fixes: plan }], [{ filename: 'ballot-pr.compact', status: 'modified', patch }], { root: tmp });
+    const c = comments.find((x) => x.finding.kind === 'guessable-hash')!;
+    expect(c.line).toBe(line);
+    expect(c.startLine).toBeUndefined();
+    expect(c.body).toContain('```suggestion\n' + PR_DEMO_FIX + '\n```');
+    expect(c.body).not.toContain('Patch (touches lines outside this comment)');
+  }, 240_000);
+  it('a combined fix gives each field its own nonce witness', async () => {
+    const file = path.join(tmp, 'auction.compact');
+    fs.writeFileSync(
+      file,
+      `pragma language_version 0.23;\nimport CompactStandardLibrary;\nexport ledger bids: Map<Bytes<32>, Bytes<32>>;\nexport ledger ages: Map<Bytes<32>, Bytes<32>>;\nwitness bidderKey(): Bytes<32>;\nwitness amount(): Uint<8>;\nwitness age(): Uint<8>;\nexport circuit bid(): [] {\n  bids.insert(disclose(bidderKey()), disclose(persistentHash<Uint<8>>(amount())));\n}\nexport circuit register(): [] {\n  ages.insert(disclose(bidderKey()), disclose(persistentHash<Uint<8>>(age())));\n}\n`,
+    );
+    const compilers = await findCompilers();
+    const r = await scanFile(file, compilers);
+    const plan = await planFixes(r, { compilers, root: tmp });
+    expect(plan.combined?.applied).toHaveLength(2);
+    const out = plan.combined!.source;
+    expect(out).toContain('persistentCommit<Bytes<32>>(persistentHash<Uint<8>>(amount()), bidsNonce())');
+    expect(out).toContain('persistentCommit<Bytes<32>>(persistentHash<Uint<8>>(age()), agesNonce())');
   }, 240_000);
   it('a branch on a private balance, rated low, still gets a verified fix', async () => {
     const file = path.join(tmp, 'branch.compact');

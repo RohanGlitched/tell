@@ -1,0 +1,45 @@
+reduce-to-circuit:
+(program (kernel-declaration (%kernel.5 () (Kernel)))
+  (public-ledger-declaration
+    ((%seats.4 (0) (Map (tunsigned 4294967295) (tbytes 32)))
+      (%hands.0 (1) (Map (tunsigned 4294967295) (tbytes 32)))
+      (%played.2 (2) (Counter))))
+  (native
+    %persistentHash.6
+    ((%value.7 (tvector 3 (tbytes 32))))
+    (tbytes 32))
+  (native
+    %persistentCommit.8
+    ((%value.9 (tbytes 32)) (%rand.10 (tbytes 32)))
+    (tbytes 32))
+  (witness %playerKey.11 () (tbytes 32))
+  (witness %hand.12 () (tbytes 32))
+  (witness %handSalt.13 () (tbytes 32))
+  (circuit %play.1 () (ttuple)
+    (= #t %t.22 (public-ledger %played.2 (2) read))
+    (= #t
+       %n.16
+       (downcast-unsigned 18446744073709551615 4294967295 %t.22))
+    (= #t %sk.20 (call %playerKey.11))
+    (= #t %t.23 (field->bytes 32 %n.16))
+    (= #t
+       %t.24
+       (tuple
+         #vu8(99 97 114 100 114 111 111 109 58 115 101 97 116 0 0 0 0
+              0 0 0 0 0 0 0 0 0 0 0 0 0 0 0)
+         %sk.20
+         %t.23))
+    (= #t %tmp.17 (call %persistentHash.6 %t.24))
+    (= #t
+       %t.25
+       (public-ledger %seats.4 (0) insert %n.16 %tmp.17))
+    (= #t %t.26 (call %hand.12))
+    (= #t %t.27 (call %handSalt.13))
+    (= #t %tmp.18 (call %persistentCommit.8 %t.26 %t.27))
+    (= #t
+       %t.28
+       (public-ledger %hands.0 (1) insert %n.16 %tmp.18))
+    (= #t %t.29 (public-ledger %played.2 (2) increment 1))
+    (= #t %t.30 (tuple)) %t.30))
+tell-constructor:
+(constructor () (tuple))

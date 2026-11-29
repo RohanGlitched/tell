@@ -492,17 +492,28 @@ function commitRandomness(src: Source, r: Range, body: Range, depth = 0): { rang
 
 // The witness a fix draws its randomness from: a Bytes<32> witness the contract already declares
 // and names as randomness (`ballotSalt`, `bidNonce`) that this circuit does not call yet, so one
-// call never uses the same bytes twice; otherwise a new one named after the field.
+// call never uses the same bytes twice, and that is either unused (a salt the edit that introduced
+// the leak stopped using) or named for the same field (`ballotSalt` for `ballots`). A salt that
+// belongs to another field, such as the `bidsNonce` an earlier fix added for `bids`, is left
+// alone: the fix declares a new witness named after its own field (`ageNonce`).
 const RANDOM_WORDS = ['salt', 'nonce', 'rand', 'random', 'randomness', 'blind', 'blinding', 'entropy'];
+const nameWords = (n: string) => n.split(/[._]|(?<=[a-z0-9])(?=[A-Z])|(?<=[a-z])(?=\d)/).filter(Boolean).map((w) => w.toLowerCase());
+const singular = (w: string) => w.replace(/(ies)$/, 'y').replace(/(ses|xes|ches|shes)$/, (m) => m.slice(0, -2)).replace(/s$/, '');
+// `ballotSalt` belongs to `ballots`, `bidNonce` to `bids`, `voteSalt2` to `votes`
+export function saltBelongsTo(witness: string, field: string): boolean {
+  const stem = nameWords(witness).filter((w) => !RANDOM_WORDS.includes(w) && !/^\d+$/.test(w)).join('');
+  const f = nameWords(field).join('');
+  if (!stem || !f) return false;
+  return stem === f || singular(stem) === singular(f) || (stem.length >= 3 && f.startsWith(stem)) || (f.length >= 3 && stem.startsWith(f));
+}
 function nonceWitness(src: Source, field: string, body: Range): { name: string; declare: boolean } {
   const decls = [...src.m.matchAll(/\bwitness\s+(\w+)\s*\(\s*\)\s*:\s*Bytes\s*<\s*32\s*>/g)].map((x) => x[1]);
-  const named = decls.filter((n) => n.split(/[._]|(?<=[a-z0-9])(?=[A-Z])/).some((w) => RANDOM_WORDS.includes(w.toLowerCase())));
+  const named = decls.filter((n) => nameWords(n).some((w) => RANDOM_WORDS.includes(w)));
   // calls, not the declaration `witness n(): Bytes<32>`
   const callsIn = (n: string, r: Range) => [...src.m.slice(r[0], r[1]).matchAll(new RegExp(`\\b${esc(n)}\\s*\\(\\s*\\)(?!\\s*:)`, 'g'))].length;
   const free = named.filter((n) => callsIn(n, body) === 0);
-  // prefer one nothing calls (a salt the edit that introduced the leak stopped using)
-  const unused = free.find((n) => callsIn(n, [0, src.m.length]) === 0);
-  const pick = unused ?? free[0];
+  const unused = free.filter((n) => callsIn(n, [0, src.m.length]) === 0);
+  const pick = unused.find((n) => saltBelongsTo(n, field)) ?? unused[0] ?? free.find((n) => saltBelongsTo(n, field));
   return pick ? { name: pick, declare: false } : { name: freshName(src, field), declare: true };
 }
 

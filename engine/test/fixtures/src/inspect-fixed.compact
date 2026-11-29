@@ -1,0 +1,30 @@
+// Tell leak zoo: the inspection, fixed.
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
+// Every inspection writes the same field the same way: a commitment to the
+// measurement and to whether it was within tolerance, with a salt the buyer
+// receives with the lot's paperwork. A failed lot and a passed lot leave the
+// same trace on the ledger; only the holder of the salt can tell them apart.
+
+pragma language_version 0.23;
+
+import CompactStandardLibrary;
+
+export struct Inspection { measurement: Uint<16>; withinTolerance: Boolean; }
+
+export ledger tolerance: Uint<16>;
+export ledger inspections: Map<Bytes<32>, Bytes<32>>;
+
+witness measurement(): Uint<16>;
+witness measureSalt(): Bytes<32>;
+
+constructor(limit: Uint<16>) {
+  tolerance = disclose(limit);
+}
+
+export circuit inspect(lot: Bytes<32>): [] {
+  const m = measurement();
+  const r = Inspection { measurement: m, withinTolerance: m <= tolerance };
+  inspections.insert(disclose(lot), disclose(persistentCommit<Inspection>(r, measureSalt())));
+}

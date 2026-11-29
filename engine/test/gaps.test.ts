@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { describe, it, expect } from 'vitest';
-import { analyzeIr, findPolicyFile, parsePolicy, policyFor, resolvePolicy, callerOf, type Finding, type Policy } from '../src/index.js';
+import { analyzeIr, findPolicyFile, parsePolicy, policyFor, resolvePolicy, callerOf, globToRegExp, listContracts, type Finding, type Policy } from '../src/index.js';
 
 const dir = path.join(__dirname, 'fixtures');
 const load = (name: string, policy?: Policy) =>
@@ -235,4 +235,83 @@ describe('command line with a policy', () => {
     expect(none.report.policy).toBeUndefined();
     expect(none.report.findings.some((f: Finding) => f.kind === 'attributable')).toBe(true);
   }, 300_000);
+});
+
+describe('range bounds from asserts: <=, >=, negations and both operand orders', () => {
+  const r = load('case-bounds');
+  const hash = (circuit: string) => by(r.findings, circuit).find((f) => f.kind === 'guessable-hash')!;
+  it('a 1-5 star rating is five values, about 3 bits, not the 8 its type allows', () => {
+    const f = hash('stars');
+    expect(f.bits).toBe(3);
+    expect(f.detail).toContain('at most 5 tries');
+  });
+  it('5 >= r, !(r > 5) and 6 > r && r > 0 bound r the same way as r <= 5 and r < 6', () => {
+    for (const c of ['flipped', 'negated', 'strict']) expect(hash(c).bits, c).toBe(3);
+    expect(hash('flipped').detail).toContain('at most 6 tries');
+    expect(hash('strict').detail).toContain('at most 5 tries');
+  });
+  it('a lower bound alone is not read as an upper bound', () => {
+    expect(hash('floor').bits).toBe(8);
+    expect(hash('floor').detail).toContain('at most 255 tries');
+  });
+  it('a bound on one side of an or proves nothing', () => {
+    expect(hash('either').bits).toBe(8);
+  });
+});
+
+describe('exclude: contracts a directory scan leaves out', () => {
+  const C = 'pragma language_version 0.23;\nimport CompactStandardLibrary;\nexport ledger n: Counter;\nexport circuit bump(): [] {\n  n.increment(1);\n}\n';
+  const repo = () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tell-exclude-'));
+    fs.mkdirSync(path.join(root, '.git'));
+    for (const f of ['contracts/real.compact', 'zoo/contracts/ballot-leaky.compact', 'zoo/contracts/ballot-fixed.compact', 'zoo/ledger9/contracts/poll-leaky.compact', 'bench/cases/a/x.compact', 'test/fixtures/src/f.compact']) {
+      fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
+      fs.writeFileSync(path.join(root, f), C);
+    }
+    return root;
+  };
+  const rel = (root: string, fs_: string[]) => fs_.map((f) => path.relative(root, f).split(path.sep).join('/'));
+  it('globs: ** spans folders, * stays in one, a bare name matches anywhere, a folder matches its contents', () => {
+    expect(globToRegExp('zoo/**/*-leaky*').test('zoo/contracts/ballot-leaky.compact')).toBe(true);
+    expect(globToRegExp('zoo/**/*-leaky*').test('zoo/ledger9/contracts/poll-leaky.compact')).toBe(true);
+    expect(globToRegExp('zoo/**/*-leaky*').test('zoo/contracts/ballot-fixed.compact')).toBe(false);
+    expect(globToRegExp('bench/cases/**').test('bench/cases/a/x.compact')).toBe(true);
+    expect(globToRegExp('bench/cases/**').test('bench/x.compact')).toBe(false);
+    expect(globToRegExp('*.test.compact').test('deep/a/b.test.compact')).toBe(true);
+    expect(globToRegExp('demo').test('demo/ballot.compact')).toBe(true);
+    expect(globToRegExp('demo').test('demos/ballot.compact')).toBe(false);
+    expect(globToRegExp('c?.compact').test('c1.compact')).toBe(true);
+  });
+  it('the nearest tell.json leaves out what it excludes; --no-policy and a named file scan everything', () => {
+    const root = repo();
+    fs.writeFileSync(path.join(root, 'tell.json'), JSON.stringify({ exclude: ['zoo/**/*-leaky*', 'bench/cases/**', 'test/fixtures/**'] }));
+    const l = listContracts(root);
+    expect(rel(root, l.files)).toEqual(['contracts/real.compact', 'zoo/contracts/ballot-fixed.compact']);
+    expect(l.excluded.map((e) => e.pattern).sort()).toEqual(['bench/cases/**', 'test/fixtures/**', 'zoo/**/*-leaky*', 'zoo/**/*-leaky*']);
+    expect(listContracts(root, { policyFile: null }).files).toHaveLength(6);
+    const leaky = path.join(root, 'zoo/contracts/ballot-leaky.compact');
+    expect(listContracts(leaky).files).toEqual([leaky]);
+    // scanning a subfolder still uses the root's list, relative to the root
+    expect(rel(root, listContracts(path.join(root, 'zoo')).files)).toEqual(['zoo/contracts/ballot-fixed.compact']);
+  });
+  it('a policy that only excludes says nothing about intent, so a contract reports no policy', () => {
+    const root = repo();
+    fs.writeFileSync(path.join(root, 'tell.json'), JSON.stringify({ version: 1, exclude: ['bench/**'] }));
+    expect(policyFor(path.join(root, 'contracts/real.compact'))).toBeUndefined();
+  });
+  it('rejects an exclude list that is not a list of paths inside the project', () => {
+    expect(() => parsePolicy('{"exclude": "zoo/**"}')).toThrow(/list of glob patterns/);
+    expect(() => parsePolicy('{"exclude": ["../other/**"]}')).toThrow(/inside the project/);
+    expect(() => parsePolicy('{"files": {"a.compact": {"exclude": ["x"]}}}')).toThrow(/unknown key "exclude"/);
+  });
+  it("Tell's own tell.json leaves out the leaky zoo, the benchmark cases and the test fixtures", () => {
+    const root = path.join(__dirname, '..', '..');
+    const l = listContracts(root);
+    const files = rel(root, l.files);
+    expect(files).toContain('desk/contracts/desk.compact');
+    expect(files).toContain('demo/ballot.compact');
+    expect(files).toContain('zoo/contracts/ballot-fixed.compact');
+    expect(files.some((f) => /-leaky|bench\/cases|test\/fixtures/.test(f))).toBe(false);
+    expect(l.excluded.length).toBeGreaterThan(90);
+  });
 });

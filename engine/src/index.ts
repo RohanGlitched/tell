@@ -6,7 +6,7 @@ import path from 'node:path';
 import { analyze, type Finding, type Report, type Severity } from './analyze.js';
 import { compileForAnalysis, findCompilers, isContractFile, type Compiler } from './compile.js';
 import { readProgram } from './ir.js';
-import { policyFor, type Policy, type PolicyBody, type ResolvedPolicy } from './policy.js';
+import { excludedBy, findPolicyFile, policyFor, readPolicyFile, type Policy, type PolicyBody, type ResolvedPolicy } from './policy.js';
 
 export * from './analyze.js';
 export * from './ir.js';
@@ -84,8 +84,13 @@ export async function scanFile(file: string, compilers?: Compiler[], opts: ScanO
 
 const SKIP = new Set(['node_modules', '.git', 'managed', 'dist', 'build', '.next', 'out', 'target']);
 
-export function findContracts(root: string): string[] {
-  const out: string[] = [];
+export type Excluded = { file: string; pattern: string; policy: string };
+
+// The contracts under root, and those a policy's `exclude` list leaves out (see policy.ts). Only
+// a directory walk excludes: a contract named directly is always scanned.
+export function listContracts(root: string, opts: ScanOptions = {}): { files: string[]; excluded: Excluded[] } {
+  if (fs.statSync(root).isFile()) return { files: [root], excluded: [] };
+  const found: string[] = [];
   const walk = (d: string) => {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       if (e.isDirectory()) {
@@ -93,21 +98,50 @@ export function findContracts(root: string): string[] {
       } else if (e.name.endsWith('.compact')) {
         const f = path.join(d, e.name);
         try {
-          if (isContractFile(fs.readFileSync(f, 'utf8'))) out.push(f);
+          if (isContractFile(fs.readFileSync(f, 'utf8'))) found.push(f);
         } catch {
           /* unreadable file */
         }
       }
     }
   };
-  if (fs.statSync(root).isFile()) return [root];
   walk(root);
-  return out.sort();
+  found.sort();
+  if (opts.policyFile === null) return { files: found, excluded: [] };
+  // each contract's own policy (the nearest tell.json), unless one is given for all
+  const given: { policy: Policy; base: string; source: string } | null = opts.policy
+    ? { policy: opts.policy, base: path.resolve(root), source: 'inline' }
+    : opts.policyFile
+      ? (() => {
+          const p = readPolicyFile(opts.policyFile);
+          return p ? { policy: p, base: path.dirname(path.resolve(opts.policyFile)), source: opts.policyFile } : null;
+        })()
+      : null;
+  const byFile = new Map<string, Policy | null>();
+  const files: string[] = [];
+  const excluded: Excluded[] = [];
+  for (const f of found) {
+    let use = given;
+    if (!opts.policy && !opts.policyFile) {
+      const pf = findPolicyFile(f);
+      if (pf && !byFile.has(pf)) byFile.set(pf, readPolicyFile(pf));
+      const p = pf ? byFile.get(pf) : null;
+      use = pf && p ? { policy: p, base: path.dirname(pf), source: pf } : null;
+    }
+    const hit = use ? excludedBy(use.policy, use.base, f) : null;
+    if (hit && use) excluded.push({ file: f, pattern: hit, policy: use.source });
+    else files.push(f);
+  }
+  return { files, excluded };
+}
+
+export function findContracts(root: string, opts: ScanOptions = {}): string[] {
+  return listContracts(root, opts).files;
 }
 
 export async function scanPath(root: string, opts: ScanOptions = {}): Promise<ContractResult[]> {
   const compilers = await findCompilers();
   const results: ContractResult[] = [];
-  for (const f of findContracts(root)) results.push(await scanFile(f, compilers, opts));
+  for (const f of findContracts(root, opts)) results.push(await scanFile(f, compilers, opts));
   return results;
 }

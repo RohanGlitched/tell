@@ -281,6 +281,8 @@ function analyzeCircuit(
   const callerIdentified = callerOf(pol, c.name) === 'identified';
   const env = new Map<string, Val>();
   const sources = new Map<string, Source>();
+  // unsigned sources an assert bounds to [lo, hi) (see boundFrom), with their type's bits
+  const ranges = new Map<string, { lo: bigint; hi: bigint; bits: number }>();
   const findings = new Map<string, Finding>();
   const proves: Proof[] = [];
   const touches = new Set<string>();
@@ -596,6 +598,11 @@ function analyzeCircuit(
       }
       if (f.flow === 'guessable') {
         const bits = f.preimageBits ?? s.bits;
+        // the exact count when an assert bounds the only unknown input (5 for a 1-5 rating)
+        const triesFor = (s: Source, bits: number) => {
+          const r = ranges.get(s.key);
+          return r && bits === s.bits && r.hi > r.lo && r.hi - r.lo < 2n ** BigInt(bits) ? (r.hi - r.lo).toLocaleString('en-US') : fmtTries(bits);
+        };
         // Arguments are usually public inputs the caller chose; witnesses are the private data.
         // Witnesses are the private data. Arguments are just as private in Compact, but usually carry
         // public inputs the caller chose, so they rank one step lower, and only when they are small
@@ -628,7 +635,7 @@ function analyzeCircuit(
           detail: f.choice
             ? `\`${field}\` receives a ${f.via} whose only unknown inputs are yes/no choices made from ${who} (about ${bits} bit${bits === 1 ? '' : 's'} in all). Trying every combination recovers them. Harmless if those choices are public anyway (a leaf's position in an append-only tree usually is).`
             : `\`${field}\` receives ${f.via}(… ${who} …), but the only unknown input is ${who} (${typeText(s.type)}), about ${bits} bit${bits === 1 ? '' : 's'}. ` +
-              `Anyone reading the chain can try every value (${bits <= 40 ? `at most ${fmtTries(bits)} tries` : 'real values cluster, so far fewer in practice'}) and recover it.` +
+              `Anyone reading the chain can try every value (${bits <= 40 ? `at most ${triesFor(s, bits)} tries` : 'real values cluster, so far fewer in practice'}) and recover it.` +
               (s.kind === 'argument' && !declaredSecret(s) ? ' Arguments are often public on purpose; this matters only if the caller expects it to stay private.' : ''),
           fix: `Use persistentCommit(value, salt) with a fresh 32-byte random salt kept in private state, or mix a 32-byte secret into the hash.`,
         });
@@ -915,27 +922,85 @@ function analyzeCircuit(
   // The expression each temporary was bound to, so asserts can be read for range bounds.
   const exprOf = new Map<string, SExpr>();
   const resolve = (x: SExpr, depth = 0): SExpr => (isVar(x) && depth < 8 && exprOf.has(x.v) ? resolve(exprOf.get(x.v)!, depth + 1) : x);
-  // assert(x < N) or assert(x <= N): x has at most log2(N) bits, whatever its type allows.
-  const boundFrom = (x: SExpr, depth = 0) => {
+  // Range bounds from asserts: assert(x < N), x <= N, N > x, N >= x, !(x > N), and lower bounds
+  // such as x >= 1. An unsigned x proved to lie in [lo, hi) has at most log2(hi - lo) bits,
+  // whatever its type allows: a 1-5 star rating is 5 values, about 3 bits, not 8.
+  // The compiler prints only `<` (reduce-to-circuit: (< width a b); the constructor's earlier pass:
+  // (< a b)): x <= 5 arrives as (not (< 5 x)), written (select (< 5 x) #f #t), and x > 5 as (< 5 x).
+  const narrow = (k: string, lo: bigint | null, hi: bigint | null) => {
+    const s = sources.get(k);
+    if (!s || s.type.k !== 'uint') return;
+    const r = ranges.get(k) ?? { lo: 0n, hi: s.type.max + 1n, bits: s.bits };
+    if (lo !== null && lo > r.lo) r.lo = lo;
+    if (hi !== null && hi < r.hi) r.hi = hi;
+    ranges.set(k, r);
+    const n = r.hi - r.lo;
+    if (n >= 1n) s.bits = Math.min(r.bits, Math.max(1, (n - 1n).toString(2).length));
+  };
+  const numOf = (x: SExpr): bigint | null => {
     const e = resolve(x);
-    if (!isList(e) || depth > 6) return;
+    return !Array.isArray(e) && e.t === 'num' ? e.v : null;
+  };
+  // the one private source x stands for, when x is that value itself (not a function of it)
+  const plainSource = (x: SExpr): string | null => {
+    const l = flat(val(x));
+    if (l.size !== 1) return null;
+    const [[k, f]] = [...l];
+    return f.flow === 'reveal' ? k : null;
+  };
+  const isBool = (x: SExpr, b: boolean) => {
+    const e = resolve(x);
+    return !Array.isArray(e) && e.t === 'bool' && e.v === b;
+  };
+  // `a < b` (strict) or `a <= b` holds
+  const lessThan = (a: SExpr, b: SExpr, strict: boolean) => {
+    const na = numOf(a);
+    const nb = numOf(b);
+    if (nb !== null && na === null) {
+      const k = plainSource(a);
+      if (k) narrow(k, null, strict ? nb : nb + 1n);
+    } else if (na !== null && nb === null) {
+      const k = plainSource(b);
+      if (k) narrow(k, strict ? na + 1n : na, null);
+    }
+  };
+  const boundFrom = (x: SExpr, holds = true, depth = 0) => {
+    const e = resolve(x);
+    if (!isList(e) || depth > 8) return;
     const h = head(e);
-    // reduce-to-circuit prints (< width x N); the constructor's earlier pass prints (< x N).
-    if ((h === '<' || h === '<=') && (e.length === 4 || e.length === 3)) {
-      const lim = e[e.length - 1];
-      const v = val(e[e.length - 2]);
-      const l = flat(v);
-      if (!Array.isArray(lim) && lim.t === 'num' && l.size === 1) {
-        const [[k, f]] = [...l];
-        const n = Number(lim.v) + (h === '<=' ? 1 : 0);
-        if (f.flow === 'reveal' && n >= 1 && n < 2 ** 52) {
-          const s = sources.get(k)!;
-          s.bits = Math.min(s.bits, Math.max(1, Math.ceil(Math.log2(n))));
-        }
-      }
+    if (h === '<' || h === '<=' || h === '>' || h === '>=') {
+      if (e.length !== 4 && e.length !== 3) return;
+      const [a, b] = e.slice(-2);
+      // !(a < b) is b <= a; !(a <= b) is b < a
+      const lt = h === '<' || h === '<=' ? [a, b] : [b, a];
+      const strict = h === '<' || h === '>';
+      if (holds) lessThan(lt[0], lt[1], strict);
+      else lessThan(lt[1], lt[0], !strict);
       return;
     }
-    if (h === 'select' || h === 'and') for (const y of e.slice(1)) boundFrom(y, depth + 1);
+    if (h === 'not') return boundFrom(e[1], !holds, depth + 1);
+    if (h === 'and' && holds) for (const y of e.slice(1)) boundFrom(y, true, depth + 1);
+    if (h === 'or' && !holds) for (const y of e.slice(1)) boundFrom(y, false, depth + 1);
+    if (h === 'select' && e.length === 4) {
+      const [, c, t, f] = e;
+      if (isBool(c, true)) return boundFrom(t, holds, depth + 1);
+      if (isBool(c, false)) return boundFrom(f, holds, depth + 1);
+      // (select c #f #t) is !c; (select c #t #f) is c
+      if (isBool(t, false) && isBool(f, true)) return boundFrom(c, !holds, depth + 1);
+      if (isBool(t, true) && isBool(f, false)) return boundFrom(c, holds, depth + 1);
+      // (select c y #f) is c && y; (select c #t y) is c || y
+      if (isBool(f, false) && holds) {
+        boundFrom(c, true, depth + 1);
+        boundFrom(t, true, depth + 1);
+      } else if (isBool(t, true) && !holds) {
+        boundFrom(c, false, depth + 1);
+        boundFrom(f, false, depth + 1);
+      } else if (isBool(t, false) && holds) {
+        // !c && y
+        boundFrom(c, false, depth + 1);
+        boundFrom(f, true, depth + 1);
+      }
+    }
   };
   for (const st of c.steps) {
     if (st.k === 'assert') {
@@ -1079,12 +1144,23 @@ function analyzeCircuit(
     );
   // ...unless the guarded operation itself writes an identity tag (a bidder filed under one set).
   const tagged = (field: string) => ops.some((o) => o.field === field && o.guardedBy.length && o.operands.some((xs) => xs.some((x) => x.tag)));
+  // ...or files the outcome under a public identifier the call names (a lot id, an order id): then
+  // the outcome is about that entry, whoever the caller is, and anyone can read it per entry.
+  const namedBy = (field: string) =>
+    ops
+      .filter((o) => o.field === field && o.guardedBy.length)
+      .flatMap((o) => o.operands.flat())
+      .find((x) => x.kind === 'argument' && x.flow === 'reveal' && x.bits >= 128 && !x.tag)?.source;
   const anonymous = new Set<Finding>();
-  for (const f of list)
-    if (f.kind === 'branch' && f.severity === 'medium' && !identified && !tagged(f.field)) {
+  for (const f of list) {
+    if (f.kind !== 'branch' || f.severity !== 'medium' || identified || tagged(f.field)) continue;
+    const id = namedBy(f.field);
+    if (id) f.detail += ` The outcome is filed under \`${id}\`, which the call publishes, so anyone can read it entry by entry.`;
+    else {
       f.severity = 'low';
       anonymous.add(f);
     }
+  }
   for (const f of list) {
     const roots = [...new Set(f.sources.map((x) => rootName(x.name)))];
     if (f.kind === 'branch' && f.sources.length > 1 && roots.length === 1) {

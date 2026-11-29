@@ -1,0 +1,31 @@
+// Tell leak zoo: the same player tag on every hand (gaming).
+// Copyright (C) 2026 Rohan Borade
+// SPDX-License-Identifier: Apache-2.0
+//
+// A card room seats players by a tag, hash(player key), so the key never goes
+// on chain, and each hand is committed with a salt. But every hand a player
+// sits in stores the same tag: anyone can follow one player across every hand
+// they ever played, and from the reveals learn how they play.
+
+pragma language_version 0.23;
+
+import CompactStandardLibrary;
+
+export ledger seats: Map<Uint<32>, Bytes<32>>;
+export ledger hands: Map<Uint<32>, Bytes<32>>;
+export ledger played: Counter;
+
+witness playerKey(): Bytes<32>;
+witness hand(): Bytes<32>;
+witness handSalt(): Bytes<32>;
+
+export pure circuit playerTag(sk: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<2, Bytes<32>>>([pad(32, "cardroom:player"), sk]);
+}
+
+export circuit play(): [] {
+  const n = played.read() as Uint<32>;
+  seats.insert(n, disclose(playerTag(playerKey())));
+  hands.insert(n, disclose(persistentCommit<Bytes<32>>(hand(), handSalt())));
+  played.increment(1);
+}

@@ -1,0 +1,32 @@
+reduce-to-circuit:
+(program (kernel-declaration (%kernel.4 () (Kernel)))
+  (public-ledger-declaration
+    ((%tolerance.3 (0) (__compact_Cell (tunsigned 65535)))
+      (%inspections.1 (1) (Map (tbytes 32) (tbytes 32)))
+      (%quarantine.2 (2) (Set (tbytes 32)))))
+  (native
+    %persistentCommit.5
+    ((%value.6 (tunsigned 65535)) (%rand.7 (tbytes 32)))
+    (tbytes 32))
+  (witness %measurement.8 () (tunsigned 65535))
+  (witness %measureSalt.9 () (tbytes 32))
+  (circuit %inspect.0 ((%lot.11 (tbytes 32))) (ttuple)
+    (= #t %m.12 (call %measurement.8))
+    (= #t %t.14 (call %measureSalt.9))
+    (= #t %tmp.13 (call %persistentCommit.5 %m.12 %t.14))
+    (= #t
+       %t.15
+       (public-ledger %inspections.1 (1) insert %lot.11 %tmp.13))
+    (= #t %t.16 (public-ledger %tolerance.3 (0) read))
+    (= #t %t.17 (< 16 %t.16 %m.12))
+    (= #t %t.18 (select %t.17 #t #f))
+    (= #t %t.19 (select %t.17 #f #t))
+    (= %t.18
+       %t.20
+       (public-ledger %quarantine.2 (2) insert %lot.11))
+    (= %t.19 %t.21 (tuple)) (= #t %t.22 (tuple)) %t.22))
+tell-constructor:
+(constructor
+      ((%limit.10 (tunsigned 65535)))
+      (seq (public-ledger %tolerance.3 (0) write %limit.10)
+           (tuple)))

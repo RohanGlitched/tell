@@ -47,7 +47,8 @@ export async function scan(input: ScanInput): Promise<ContractResult[]> {
     if (!input.path) throw new Error('Give the contract as `source` (Compact text) or `path` (a .compact file or a directory).');
     const p = path.resolve(input.path);
     if (!fs.existsSync(p)) throw new Error(`No such file or directory: ${p}`);
-    const files = findContracts(p);
+    // a tell.json's exclude list applies to a directory, as for the CLI; an inline policy replaces it
+    const files = findContracts(p, opts);
     const out: ContractResult[] = [];
     for (const f of files) out.push(await scanFile(f, comp.list, opts));
     return out;

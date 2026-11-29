@@ -50,6 +50,10 @@ const ZOO: [string, Finding['kind'], Finding['severity'], string][] = [
   // after the benchmark: a published hash used as a private key; a lookup that names the member
   ['keyring', 'derivable-secret', 'critical', 'seed'],
   ['club', 'linkable', 'medium', 'memberKey'],
+  // industries: a quarantine list written only for lots out of tolerance, and a card room that
+  // seats every hand under the same player tag
+  ['inspect', 'branch', 'medium', 'measurement'],
+  ['cardroom', 'attributable', 'medium', 'playerKey'],
 ];
 
 describe('the leak zoo', () => {
@@ -416,7 +420,7 @@ describe('command line', () => {
   // A contract that uses events under a loose pragma: 0.31.1 accepts the pragma but not `emit`,
   // so Tell falls back to the next compiler that builds it.
   const has036 = findCompilersSync().some((d) => d.includes('0.36.0'));
-  it.runIf(has036)('falls back from 0.31.1 to 0.36.0 for Ledger 9 code under a loose pragma', async () => {
+  it.runIf(has036)('falls back from 0.31.1 to a 0.36 compiler for Ledger 9 code under a loose pragma', async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tell-fallback-'));
     const file = path.join(tmp, 'events.compact');
     fs.writeFileSync(
@@ -424,7 +428,8 @@ describe('command line', () => {
       `pragma language_version >= 0.20;\nimport CompactStandardLibrary;\nwitness amount(): Uint<64>;\nexport circuit tell(): [] {\n  emit(UnshieldedMint { domainSep: pad(32, "d"), tokenType: pad(32, "t"), amount: disclose(amount()) as Uint<128> });\n}\n`,
     );
     const r = await scanFile(file);
-    expect(r.compiler).toBe('0.36.0');
+    // the newest 0.36 release installed (0.36.0 in CI, 0.36.1 where it is installed too)
+    expect(r.compiler).toMatch(/^0\.36\./);
     expect(r.report!.findings).toMatchObject([{ kind: 'published', field: 'event', op: 'UnshieldedMint', line: 5 }]);
   }, 300_000);
   it.runIf(has)('exits 1 when a finding reaches --fail-on, 0 otherwise', () => {

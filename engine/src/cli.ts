@@ -12,10 +12,12 @@
 //   tell [path…] --fix              apply verified fixes to the files, then report what is left
 //   tell [path…] --policy <file>    declared intent (default: the nearest tell.json or .tellrc.json)
 //   tell [path…] --no-policy        ignore policy files
+// A policy's `exclude` list leaves contracts out of a directory scan; a contract named directly
+// is always scanned.
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { scanPath, scanFile, findCompilers, severityRank, type ContractResult, SEVERITIES } from './index.js';
+import { listContracts, scanFile, findCompilers, severityRank, type ContractResult, type Excluded, SEVERITIES } from './index.js';
 import type { Severity, Finding } from './analyze.js';
 import { toSarif } from './sarif.js';
 import { planFixes, describeVerification, type FilePlan } from './fix.js';
@@ -47,7 +49,15 @@ if (scanOpts.policyFile && !fs.existsSync(scanOpts.policyFile)) {
   process.exit(2);
 }
 let results: ContractResult[] = [];
-for (const p of paths) results.push(...(await scanPath(path.resolve(p), scanOpts)));
+const excluded: Excluded[] = [];
+{
+  const compilers = await findCompilers();
+  for (const p of paths) {
+    const l = listContracts(path.resolve(p), scanOpts);
+    excluded.push(...l.excluded);
+    for (const f of l.files) results.push(await scanFile(f, compilers, scanOpts));
+  }
+}
 
 const plans = new Map<string, FilePlan>();
 if (wantFixes) {
@@ -69,7 +79,11 @@ if (flag('--json')) {
   process.stdout.write(jsonText);
 } else {
   const showInfo = flag('--all');
-  if (results.length === 0) console.log('No Compact contracts found.');
+  if (results.length === 0) console.log(excluded.length ? 'No Compact contracts to scan.' : 'No Compact contracts found.');
+  if (excluded.length) {
+    const by = [...new Set(excluded.map((e) => path.relative(process.cwd(), e.policy) || e.policy))];
+    console.log(dim(`${excluded.length} contract${excluded.length === 1 ? '' : 's'} left out by the exclude list in ${by.join(', ')}`));
+  }
   for (const r of results) {
     const rel = path.relative(process.cwd(), r.file) || r.file;
     if (!r.ok) {

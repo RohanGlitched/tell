@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "exclude": [
+    "zoo/**/*-leaky*",
+    "bench/cases/**",
+    "engine/test/fixtures/**"
+  ]
+}

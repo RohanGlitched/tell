@@ -1,0 +1,42 @@
+pragma language_version 0.23;
+import CompactStandardLibrary;
+export ledger reviews: Map<Bytes<32>, Bytes<32>>;
+witness rating(): Uint<8>;
+witness reviewId(): Bytes<32>;
+// a 1-5 star rating: five values
+export circuit stars(): [] {
+  const r = rating();
+  assert(r >= 1, "at least one star");
+  assert(r <= 5, "at most five stars");
+  reviews.insert(disclose(reviewId()), disclose(persistentHash<Uint<8>>(r)));
+}
+// the bound written the other way round
+export circuit flipped(): [] {
+  const r = rating();
+  assert(5 >= r, "at most five stars");
+  reviews.insert(disclose(reviewId()), disclose(persistentHash<Uint<8>>(r)));
+}
+// a negated bound
+export circuit negated(): [] {
+  const r = rating();
+  assert(!(r > 5), "at most five stars");
+  reviews.insert(disclose(reviewId()), disclose(persistentHash<Uint<8>>(r)));
+}
+// strict, both orders
+export circuit strict(): [] {
+  const r = rating();
+  assert(6 > r && r > 0, "one to five stars");
+  reviews.insert(disclose(reviewId()), disclose(persistentHash<Uint<8>>(r)));
+}
+// only a lower bound: still the full 8 bits
+export circuit floor(): [] {
+  const r = rating();
+  assert(r >= 1, "at least one star");
+  reviews.insert(disclose(reviewId()), disclose(persistentHash<Uint<8>>(r)));
+}
+// a bound that only holds on one side of an or proves nothing
+export circuit either(): [] {
+  const r = rating();
+  assert(r <= 5 || r == 200, "five stars or the special value");
+  reviews.insert(disclose(reviewId()), disclose(persistentHash<Uint<8>>(r)));
+}
