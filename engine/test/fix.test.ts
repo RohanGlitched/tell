@@ -331,11 +331,16 @@ describe('constant or public commitment randomness', () => {
 // The pull-request demo (RohanGlitched/tell#1): the change stores choiceHash(c) where the ballot
 // used persistentCommit(c, ballotSalt()), leaving ballotSalt declared and unused. The fix reuses
 // it, so the patch is the commented line alone and GitHub can offer it as a one-click suggestion.
+// demo/ballot.compact as on main. On the demo pull request's own branch the file holds the
+// change, which is undone here, so these tests pass on both.
+const DEMO_LINE = '  ballots.insert(tag, disclose(persistentCommit<Uint<8>>(c, ballotSalt())));';
+const PR_LINES = '  // Store a hash of the vote so anyone can check a ballot was counted.\n  ballots.insert(tag, disclose(choiceHash(c)));';
+const demoSource = () => fs.readFileSync(path.join(__dirname, '..', '..', 'demo', 'ballot.compact'), 'utf8').replace(/\r\n/g, '\n').replace(PR_LINES, DEMO_LINE);
 const prDemo = () => {
-  const demo = fs.readFileSync(path.join(__dirname, '..', '..', 'demo', 'ballot.compact'), 'utf8');
-  const line = '  ballots.insert(tag, disclose(persistentCommit<Uint<8>>(c, ballotSalt())));';
+  const demo = demoSource();
+  const line = DEMO_LINE;
   expect(demo).toContain(line);
-  const pr = demo.replace(line, '  // Store a hash of the vote so anyone can check a ballot was counted.\n  ballots.insert(tag, disclose(choiceHash(c)));');
+  const pr = demo.replace(line, PR_LINES);
   return { demo, pr, line: pr.split('\n').findIndex((l) => l.includes('disclose(choiceHash(c))')) + 1 };
 };
 const PR_DEMO_FIX = '  ballots.insert(tag, disclose(persistentCommit<Bytes<32>>(choiceHash(c), ballotSalt())));';
@@ -438,7 +443,7 @@ describe.runIf(hasCompiler())('the pull-request demo, end to end', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tell-fix-demo-'));
   it('a constant salt in demo/ballot.compact: verified, one line, reuses ballotSalt, and posts as a suggestion', async () => {
     const { commentableLines, desiredComments } = await import('../src/review.js');
-    const demo = fs.readFileSync(path.join(__dirname, '..', '..', 'demo', 'ballot.compact'), 'utf8');
+    const demo = demoSource();
     const leaky = demo.replace('persistentCommit<Uint<8>>(c, ballotSalt())', 'persistentCommit<Uint<8>>(c, pad(32, "salt"))');
     expect(leaky).not.toBe(demo);
     const file = path.join(tmp, 'ballot.compact');
