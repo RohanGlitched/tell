@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { adoption, fmtDate, surveyRerun, type OutreachRow, type SurveySnapshot } from '@/lib/content';
+import { adoption, fmtDate, surveyRerun, wave3, type OutreachRow, type SurveySnapshot } from '@/lib/content';
 import { CtaRow, Page, PageHead, Section, Slot, Stat, StatusPill } from '@/components/ui';
 
 export const metadata: Metadata = {
@@ -42,7 +42,11 @@ export default function AdoptionPage() {
           label="repositories outside ours running the Tell Action"
           note={a.action.counted ? undefined : 'Counted only when the script runs with a GitHub token (code search needs one).'}
         />
-        <Stat n={`${a.totals.fixed} / ${a.totals.contacted}`} label="leaks fixed, of the teams and repositories contacted" />
+        <Stat
+          n={`${a.totals.leaksFixed ?? a.totals.fixed} / ${a.totals.leaks ?? a.totals.contacted}`}
+          label="leaks fixed: 11 team issues and 1 upstream issue"
+          note="The upstream pull request is a proposed README change, not a leak, so it is not counted."
+        />
       </dl>
       </div>
 
@@ -51,7 +55,7 @@ export default function AdoptionPage() {
         note="Outreach"
         noteText="Teams are never named here. Findings are theirs to fix."
         title="Outreach to teams"
-        intro="Teams whose contracts had a finding in the survey that we confirmed by hand got a public GitHub issue naming the file and the kind of finding, asking where they would like the details and the fix sent. Only the totals are shown here, so the page cannot be matched to a team."
+        intro="Outreach so far: 11 team issues + 1 upstream issue + 1 upstream PR. Each team whose contract had a finding in the survey that we confirmed by hand got a public GitHub issue on its own repository. It says only that the scanner found something and asks where to send the details; the first version named the file and the kind of finding, and we edited that out the same day. Only the totals are shown here, so the page cannot be matched to a team."
       >
         <dl className="grid gap-6 sm:grid-cols-4" data-testid="outreach-totals">
           <Stat n={a.teams.contacted} label="teams contacted" />
@@ -59,11 +63,26 @@ export default function AdoptionPage() {
           <Stat n={a.teams.fixed} label="fixed" />
           <Stat n={a.teams.open} label="issues still open" />
         </dl>
-        <p className="mt-3 text-[14px] text-[var(--graphite)]">Replies count comments from anyone other than us.</p>
+        <p className="mt-3 max-w-[72ch] text-[14px] text-[var(--graphite)]">
+          Replies count comments from anyone other than us. On {fmtDate(a.fetchedAt)} the 11 team issues had no replies, and the{' '}
+          <a href="#rerun">November 29 survey re-run</a> found that none of the 11 teams had changed the flagged code.
+        </p>
       </Section>
 
-      <Section id="examples" tone="mist" note="Upstream" noteText="Midnight's own examples may be named and linked." title="Midnight’s own examples" intro="Findings in the official example repositories, filed as public issues.">
+      <Section id="examples" tone="mist" note="Upstream" noteText="Midnight's own examples may be named and linked." title="Midnight’s own examples" intro="A finding in an official example, filed as a public issue, with a README pull request beside it.">
         <OutreachTable rows={official} />
+        <h3 className="mt-8 font-[family-name:var(--serif)] text-[19px] font-medium">{wave3.upstream.title}</h3>
+        <ol className="mt-3 space-y-2.5" data-testid="upstream-events">
+          {wave3.upstream.events.map((e) => (
+            <li key={e.date + e.text.slice(0, 12)} className="grid gap-1 text-[15px] sm:grid-cols-[150px_1fr]">
+              <span className="num font-semibold">{fmtDate(e.date)}</span>
+              <span>
+                {e.text} {e.href && <a href={e.href}>Source</a>}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 max-w-[72ch] text-[14.5px] text-[var(--graphite)]">{wave3.upstream.note}</p>
       </Section>
 
       <Section
@@ -171,9 +190,14 @@ function OutreachTable({ rows }: { rows: OutreachRow[] }) {
               <td className="py-2.5 pr-3 text-[var(--graphite)]">{o.topic ?? '–'}</td>
               <td className="py-2.5 pr-3 text-[var(--graphite)]">{KIND_TEXT[o.kind]}</td>
               <td className="num py-2.5 pr-3 text-[var(--graphite)]">{o.openedAt ? fmtDate(o.openedAt) : '–'}</td>
-              <td className="py-2.5 pr-3">{STATE_TEXT[o.state]}</td>
+              <td className="py-2.5 pr-3">
+                {o.state === 'closed' && o.stateReason === 'not_planned' ? 'closed as not planned' : STATE_TEXT[o.state]}
+                {o.closedAt ? `, ${fmtDate(o.closedAt)}` : ''}
+              </td>
               <td className="num py-2.5 pr-3 text-right">{o.replies ?? '–'}</td>
-              <td className="py-2.5">{o.fixed ? (o.official && o.fixUrl ? <a href={o.fixUrl}>yes</a> : 'yes') : 'not yet'}</td>
+              <td className="py-2.5">
+                {o.fixed ? (o.official && o.fixUrl ? <a href={o.fixUrl}>yes</a> : 'yes') : o.counted === false ? 'not a leak' : o.official && o.state === 'closed' ? 'example retired' : 'not yet'}
+              </td>
             </tr>
           ))}
         </tbody>

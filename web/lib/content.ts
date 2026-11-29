@@ -55,6 +55,10 @@ export type Wave3 = {
   // basis: observed (from our own work), practice (how we work), assumption (not yet tested with users)
   learned: { title: string; text: string; basis?: 'observed' | 'practice' | 'assumption' }[];
   ask: { title: string; text: string }[];
+  // Midnight's own example: the order of events after Tell's report, in the maintainer's words
+  upstream: { title: string; events: { date: string; text: string; href: string | null }[]; note: string };
+  // dated Wave 3 log: what shipped, what broke and how it was fixed
+  log: { date: string; kind: 'shipped' | 'incident' | 'fix'; title: string; text: string; href: string | null }[];
 };
 
 // ---- tests.json ------------------------------------------------------------------------------
@@ -107,7 +111,7 @@ export const business = businessJson as Business;
 export type OutreachKind = 'issue' | 'pr' | 'note';
 export type OutreachRow = {
   id: string;
-  label: string; // "Project A (supply chain)" or, for midnightntwrk repos only, the repo name
+  label: string; // for midnightntwrk repos only (team rows are never published), the repo name
   sector: string | null;
   kind: OutreachKind;
   official: boolean; // a midnightntwrk repository: may be named and linked
@@ -118,6 +122,9 @@ export type OutreachRow = {
   fixed: boolean; // the lead recorded a fix commit
   fixUrl: string | null; // only set when official
   topic: string | null;
+  counted?: boolean; // false for a pull request: a proposed change, not a leak
+  closedAt?: string | null;
+  stateReason?: 'completed' | 'not_planned' | 'reopened' | null;
 };
 export type Adoption = {
   fetchedAt: string | null;
@@ -138,7 +145,7 @@ export type Adoption = {
   action: { counted: boolean; reason: string | null; repositories: number | null; ownRepositories: number | null; officialRepositories: number | null; otherRepositories: number | null };
   outreach: OutreachRow[]; // Midnight's own repositories only
   teams: { contacted: number; replied: number; fixed: number; open: number }; // totals only, never rows
-  totals: { contacted: number; replied: number; fixed: number; open: number };
+  totals: { leaks?: number; leaksFixed?: number; contacted: number; replied: number; fixed: number; open: number };
   errors: string[];
 };
 export const adoption = adoptionJson as Adoption;

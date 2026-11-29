@@ -9,9 +9,9 @@
 //                                                 # needs a token) and traffic, if the token can read it
 //
 // Outreach comes from web/data/outreach.json, merged with web/data/outreach.local.json when it
-// exists (git-ignored; for team URLs that should not be in the public repository). The output is
-// anonymised: team repositories are counted and labelled ("Project A (supply chain)"), never named
-// or linked. Only repositories owned by midnightntwrk keep their URL.
+// exists (git-ignored; team URLs, sectors and topics, which must not be in the public repository).
+// The output is anonymised: team repositories are only counted, never named, linked, labelled by
+// sector or described by finding. Only repositories owned by midnightntwrk keep a row and a URL.
 // The token is only ever sent to api.github.com and is never printed.
 
 import fs from 'node:fs';
@@ -146,11 +146,11 @@ for (const base of outreachFile.entries ?? []) {
   const ref = parseIssueUrl(e.url);
   // official: the URL's owner is midnightntwrk (or, before a URL is recorded, an "mn-" entry)
   const official = ref ? ref.owner.toLowerCase() === OFFICIAL : String(e.id).startsWith('mn-');
-  const label = official ? e.label : `${e.label}${e.sector ? ` (${e.sector})` : ''}`;
+  // a team row never carries its sector or topic, even in memory past this point
   const row = {
     id: e.id,
-    label,
-    sector: e.sector ?? null,
+    label: e.label,
+    sector: official ? (e.sector ?? null) : null,
     kind: e.kind ?? (ref ? (ref.pr ? 'pr' : 'issue') : 'note'),
     official,
     url: official && ref ? e.url : null,
@@ -159,7 +159,11 @@ for (const base of outreachFile.entries ?? []) {
     replies: typeof e.replies === 'number' ? e.replies : null,
     fixed: Boolean(e.fixCommit),
     fixUrl: official && e.fixCommit ? e.fixCommit : null,
-    topic: e.topic ?? null,
+    topic: official ? (e.topic ?? null) : null,
+    // a pull request is a proposed change, not a leak, so it is not counted in "leaks fixed"
+    counted: e.counted ?? (e.kind ?? '') !== 'pr',
+    closedAt: null,
+    stateReason: null,
   };
   if (ref) {
     const base = `/repos/${ref.owner}/${ref.name}/issues/${ref.number}`;
@@ -167,6 +171,8 @@ for (const base of outreachFile.entries ?? []) {
     if (issue.ok) {
       row.openedAt = issue.json.created_at;
       row.state = issue.json.state;
+      row.closedAt = issue.json.closed_at ?? null;
+      row.stateReason = issue.json.state_reason ?? null; // completed | not_planned | reopened | null
       // replies: comments from anyone other than the person who opened it
       const comments = await gh(`${base}/comments?per_page=100`);
       if (comments.ok) row.replies = comments.json.filter((c) => c.user?.login !== issue.json.user?.login && c.user?.type !== 'Bot' && !/bot|claassistant/i.test(c.user?.login ?? '')).length;
@@ -187,7 +193,11 @@ for (const base of outreachFile.entries ?? []) {
   outreach.push(row);
 }
 
+const leakRows = outreach.filter((o) => o.counted);
 const totals = {
+  // leaks: the 11 team issues and the upstream issue; the upstream pull request is not a leak
+  leaks: leakRows.length,
+  leaksFixed: leakRows.filter((o) => o.fixed).length,
   contacted: outreach.filter((o) => o.state !== 'pending').length,
   replied: outreach.filter((o) => (o.replies ?? 0) > 0).length,
   fixed: outreach.filter((o) => o.fixed).length,
